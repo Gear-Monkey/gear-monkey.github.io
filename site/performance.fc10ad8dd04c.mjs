@@ -2,7 +2,7 @@
 export const catalogLifetime=4*60*60*1000;
 export const plannerCatalogSchema=23;
 // Cache only public item data; no character builds or settings are written here.
-const cacheName="gm-catalog-v23";
+const cacheName="gm-catalog-v23-r2";
 export function catalogCache(storage){
  const open=async()=>{try{return await (storage??globalThis.caches)?.open(cacheName);}catch{return null;}};
  const key=pid=>"/__gm_catalog_v23?profile="+encodeURIComponent(pid);
@@ -16,7 +16,7 @@ export function runAutofill(payload,fallback,WorkerClass=globalThis.Worker){
  if(!WorkerClass)return Promise.resolve().then(fallback);
  return new Promise((resolve,reject)=>{
   let worker;
-  try{worker=new WorkerClass(new URL("./optimizer-worker.bbf1f5104daa.mjs",import.meta.url),{type:"module"});}
+  try{worker=new WorkerClass(new URL("./optimizer-worker.fc10ad8dd04c.mjs",import.meta.url),{type:"module"});}
   catch{Promise.resolve().then(fallback).then(resolve,reject);return;}
   let finished=false;
   const finish=(fn,value)=>{

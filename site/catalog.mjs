@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries} from "./guide-data.bbf1f5104daa.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries} from "./guide-data.fc10ad8dd04c.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){
@@ -123,7 +123,7 @@ function addFuryGuide(ids,type,label,extra={}){
 }
 addFuryGuide([12640,22384],"Crafted","Blacksmithing");
 addFuryGuide([15062,15063,19049,252483,252484],"Crafted","Leatherworking");
-addFuryGuide([272414,272403,272408,272437],"Vendor","Pix Xizzix · Tarnished Undermine Real");
+addFuryGuide([272414,272408,272437],"Vendor","Pix Xizzix · Tarnished Undermine Real");
 addFuryGuide([871,6622,14551],"Drop","World drop · bind on equip");
 addFuryGuide([19104],"Reputation","Stormpike Guard · Revered",{rep:4,faction:"Alliance"});
 addFuryGuide([19103],"Reputation","Frostwolf Clan · Revered",{rep:4,faction:"Horde"});
@@ -381,6 +381,10 @@ function parseItem(x){
 function makeRoute(i,type,label,extra={}){
  return {type,label,verified:true,rank:i.rank,rep:i.rep,faction:i.faction,raidDependencies:[],evidence:i.evidence[0],confidence:"database",...extra};
 }
+function independentVendorOrDungeon({type,label,raidDependencies}){
+ return (type==="Vendor"||type==="Dungeon")&&typeof label==="string"&&!!label.trim()&&!raidDependencies?.length&&
+  !RAIDS_RX.test(label)&&!genericLabel.test(label.trim())&&!/^dungeons?$/i.test(label.trim());
+}
 export function withGuideSupplements(raw){
  const inputById=new Map(raw.map(x=>[x.itemId,x]));
  for(const supplement of supplementalItems){
@@ -511,21 +515,24 @@ export function normalizeAll(raw,registry=null,audit=null){
     // Raid availability is enforced by the raid selection and release date in the engine.
     if(type==="Raid"&&raid&&(phases[k]===1||phases[k]===2)){i.routes.push(makeRoute(i,"Raid",label,{raidDependencies:[raid]}));continue;}
     if(phases[k]!==1)continue;
-    if(RAIDS_RX.test(label)||i.raidHints)continue;
     // Direct dungeon source is explicit in the cache. Generic quest, vendor, PvP,
     // world drop and crafted buckets do not establish the necessary restrictions.
-    if(type==="Dungeon"&&label&&label!=="Unknown source")i.routes.push(makeRoute(i,"Dungeon",label));
+    if(type==="Dungeon"&&independentVendorOrDungeon({type,label})){
+     i.routes.push(makeRoute(i,type,label));
+     continue;
+    }
+    if(RAIDS_RX.test(label)||i.raidHints)continue;
     if(type==="Drop"&&/\b(?:world drops?|rare elites)\b/i.test(label)&&/Binds when equipped/i.test(i.tooltip))i.routes.push(makeRoute(i,"Drop",label));
     if(type==="Reputation"&&i.rep&&label&&label!=="Unknown source")i.routes.push(makeRoute(i,"Reputation",label,{faction:factionFor(label)}));
     if(type==="PvP"&&i.rank&&i.faction!=="Both")i.routes.push(makeRoute(i,"PvP",label));
    }
    const g=guideRoutes.get(i.name);
-   if(hasCurrent&&g&&!i.raidHints&&i.classes.includes("Paladin")){
+   if(hasCurrent&&g&&(!i.raidHints||independentVendorOrDungeon(g))&&i.classes.includes("Paladin")){
     const route=makeRoute(i,g.type,g.label,{...g,evidence:g.evidence||GUIDE,confidence:"guide",rank:i.rank,rep:Math.max(i.rep,g.rep||0),faction:g.faction||i.faction});
     i.routes.push(route);
    }
    const fury=furyGuideRoutes.get(i.id);
-   if(hasCurrent&&fury&&!i.raidHints&&i.classes.includes("Warrior")){
+   if(hasCurrent&&fury&&(!i.raidHints||independentVendorOrDungeon(fury))&&i.classes.includes("Warrior")){
     if(fury.faction==="Both")i.faction="Both";
     i.routes.push(makeRoute(i,fury.type,fury.label,{...fury,confidence:"guide",rep:Math.max(i.rep,fury.rep||0),faction:fury.faction||i.faction}));
    }
@@ -533,7 +540,7 @@ export function normalizeAll(raw,registry=null,audit=null){
   if(craftRestrictions[i.id])i.routes=i.routes.filter(r=>r.type!=="Crafted");
   if(!unknownRank&&!unknownRep){
    for(const route of guideAcquisition[i.id]||[]){
-    if(i.raidHints&&!route.raidDependencies?.length)continue;
+    if(i.raidHints&&!route.raidDependencies?.length&&!independentVendorOrDungeon(route))continue;
     i.routes.push(makeRoute(i,route.type,route.label,{...route,confidence:"guide",rank:Math.max(i.rank,route.rank||0),rep:Math.max(i.rep,route.rep||0)}));
    }
   }
@@ -573,7 +580,7 @@ export const FURY_SEED=[
  {"id":252484,"name":"Timbermaw Tunic","version":"Forever","approved":true,"slot":"Chest","quality":4,"classes":["Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"],"faction":"Both","armor":"Leather","weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":null,"setKey":null,"stats":{"str":33,"agi":18,"crit":1,"armor":187},"speed":0,"routes":[{"type":"Crafted","label":"Leatherworking / auction house","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://foreverdb.net/item/252484-timbermaw-tunic","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false},{"type":"Crafted","label":"Leatherworking","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear","confidence":"guide","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_chest_fur","tooltip":"Timbermaw Tunic\nItem Level 61\nBinds when equipped Chest Leather\n\n187 Armor\n+33 Strength\n+18 Agility\nDurability 120 / 120\n\nRequires Level 56\nEquip: Improves your chance to get a critical strike by 1.0%.\nSell Price: 3 33 84"},
  {"id":12936,"name":"Battleborn Armbraces","version":"Forever","approved":true,"slot":"Wrist","quality":3,"classes":["Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"],"faction":"Both","armor":"Plate","weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":null,"setKey":null,"stats":{"spirit":7,"hit":1,"crit":1,"armor":287},"speed":0,"routes":[{"type":"Dungeon","label":"Blackrock Spire · Warchief Rend Blackhand","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://foreverdb.net/item/12936-battleborn-armbraces","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false},{"type":"Dungeon","label":"Blackrock Spire","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://foreverdb.net/item/12936-battleborn-armbraces","confidence":"database","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_bracer_17","tooltip":"Battleborn Armbraces\nItem Level 63\nBinds when picked up Wrist Plate\n\n287 Armor\n+7 Spirit\nDurability 45 / 45\n\nRequires Level 58\nEquip: Improves your chance to hit by 1.0%.\nEquip: Improves your chance to get a critical strike by 1.0%.\nSell Price: 2 2 69\nDropped by: Warchief Rend Blackhand\nDrop Chance: 17.34%"},
  {"id":15063,"name":"Devilsaur Gauntlets","tooltipSetId":"143","setMembers":[{"ids":[15062],"name":"Devilsaur Leggings"},{"ids":[15063],"name":"Devilsaur Gauntlets"}],"version":"Forever","approved":true,"slot":"Hands","quality":3,"classes":["Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"],"faction":"Both","armor":"Leather","weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":null,"setKey":"devilsaur","stats":{"sta":9,"ap":28,"crit":1,"armor":103},"speed":0,"routes":[{"type":"Crafted","label":"Leatherworking","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear","confidence":"guide","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_gauntlets_26","tooltip":"Devilsaur Gauntlets\nItem Level 58\nBinds when equipped Hands Leather\n\n103 Armor\n+9 Stamina\nDurability 35 / 35\n\nRequires Level 53\nEquip: Improves your chance to get a critical strike by 1.0%.\nEquip: +28 Attack Power.\n\nDevilsaur Armor (0/2) Devilsaur Leggings\nDevilsaur Gauntlets\n\n(2) Set : Improves your chance to hit by 2.0%.\nSell Price: 1 17 1"},
- {"id":272403,"name":"Valiant's Waistguard","version":"Forever","approved":true,"slot":"Waist","quality":4,"classes":["Warrior"],"faction":"Both","armor":"Plate","weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":null,"setKey":null,"stats":{"str":14,"agi":24,"sta":11,"armor":385},"speed":0,"routes":[{"type":"Vendor","label":"Pix Xizzix · Tarnished Undermine Real","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear","confidence":"guide","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_belt_33","tooltip":"Valiant's Waistguard\nItem Level 60\nBinds when picked up Waist Plate\n\n385 Armor\n+14 Strength\n+24 Agility\n+11 Stamina\nDurability 55 / 55 Classes: Warrior\n\n\nRequires Level 60\nSell Price: 5"},
+ {"id":272403,"name":"Valiant's Waistguard","version":"Forever","approved":true,"slot":"Waist","quality":4,"classes":["Warrior"],"faction":"Both","armor":"Plate","weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":null,"setKey":null,"stats":{"str":14,"agi":24,"sta":11,"armor":385},"speed":0,"routes":[{"type":"Vendor","label":"Pix Xizzix – Booty Bay · 100 Tarnished Undermine Reals","vendorId":227853,"verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://foreverdb.net/item/272403-valiants-waistguard","confidence":"guide","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_belt_33","tooltip":"Valiant's Waistguard\nItem Level 60\nBinds when picked up Waist Plate\n\n385 Armor\n+14 Strength\n+24 Agility\n+11 Stamina\nDurability 55 / 55 Classes: Warrior\n\n\nRequires Level 60\nSell Price: 5"},
  {"id":15062,"name":"Devilsaur Leggings","tooltipSetId":"143","setMembers":[{"ids":[15062],"name":"Devilsaur Leggings"},{"ids":[15063],"name":"Devilsaur Gauntlets"}],"version":"Forever","approved":true,"slot":"Legs","quality":3,"classes":["Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"],"faction":"Both","armor":"Leather","weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":null,"setKey":"devilsaur","stats":{"sta":12,"ap":46,"crit":1,"armor":148},"speed":0,"routes":[{"type":"Crafted","label":"Leatherworking","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear","confidence":"guide","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_pants_wolf","tooltip":"Devilsaur Leggings\nItem Level 60\nBinds when equipped Legs Leather\n\n148 Armor\n+12 Stamina\nDurability 75 / 75\n\nRequires Level 55\nEquip: Improves your chance to get a critical strike by 1.0%.\nEquip: +46 Attack Power.\n\nDevilsaur Armor (0/2) Devilsaur Leggings\nDevilsaur Gauntlets\n\n(2) Set : Improves your chance to hit by 2.0%.\nSell Price: 2 57 9"},
  {"id":226857,"name":"Battleboots of Heroism","tooltipSetId":"1778","setMembers":[{"ids":[226879,226857,226871],"name":"Boots of Heroism"},{"ids":[226880,226862,226872],"name":"Chest of Heroism"},{"ids":[226878,226861,226870],"name":"Gloves of Heroism"},{"ids":[226877,226860,226869],"name":"Helm of Heroism"},{"ids":[226876,226859,226868],"name":"Legs of Heroism"},{"ids":[226875,226858,226867],"name":"Shoulders of Heroism"},{"ids":[226874,226864,226866],"name":"Waist of Heroism"},{"ids":[226873,226863,226865],"name":"Wrists of Heroism"}],"version":"Forever","approved":true,"slot":"Feet","quality":4,"classes":["Warrior"],"faction":"Both","armor":"Plate","weapon":null,"tier05":true,"tier05Required":false,"uniqueGroup":null,"setKey":null,"stats":{"str":20,"sta":20,"hit":1,"armor":470},"speed":0,"routes":[{"type":"Quest","label":"Dungeon Tier 0.5 · Warrior quest chain","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear","confidence":"guide","questVerified":true,"classNames":["Warrior"],"tier05Boss":false,"tier05QuestReward":true,"boeWorldEpic":false}],"icon":"inv_boots_plate_03","tooltip":"Battleboots of Heroism\nItem Level 60\nBinds when picked up Feet Plate\n\n470 Armor\n+20 Strength\n+20 Stamina\nDurability 75 / 75 Classes: Warrior\n\n\nEquip: Improves your chance to hit by 1.0%.\n\nBattlegear of Heroism (0/8) Boots of Heroism\nChest of Heroism\nGloves of Heroism\nHelm of Heroism\nLegs of Heroism\nShoulders of Heroism\nWaist of Heroism\nWrists of Heroism\n\n(2) Set : +8 All Resistances.\n(3) Set : Restores 15 health per 5 sec.\n(4) Set : Chance on melee attack to heal for 88 to 132 and generate 10 Rage\n(5) Set : When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec. (Proc chance: 10%, 1m cooldown)\n(6) Set : +20 Strength.\nSell Price: 3 52 67"},
  {"id":272408,"name":"Cutthroat's Signet","version":"Forever","approved":true,"slot":"Finger","quality":3,"classes":["Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"],"faction":"Both","armor":null,"weapon":null,"tier05":false,"tier05Required":false,"uniqueGroup":"272408","setKey":null,"stats":{"agi":14,"sta":8,"hit":1},"speed":0,"routes":[{"type":"Vendor","label":"Pix Xizzix · Tarnished Undermine Real","verified":true,"rank":0,"rep":0,"faction":"Both","raidDependencies":[],"evidence":"https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear","confidence":"guide","tier05Boss":false,"tier05QuestReward":false,"boeWorldEpic":false}],"icon":"inv_jewelry_ring_01","tooltip":"Cutthroat's Signet\nItem Level 65\nBinds when picked up\nUnique Finger\n\n+14 Agility\n+8 Stamina\n\nRequires Level 60\nEquip: Improves your chance to hit by 1.0%.\nSell Price: 2 54 57"},
@@ -597,12 +604,28 @@ export function realItemIcon(icon){
 export function retainItemIcon(item,other){
  return !realItemIcon(item.icon)&&other?.name===item.name&&realItemIcon(other.icon)?{...item,icon:other.icon.toLowerCase()}:item;
 }
+export function mergeCatalogReview(previous,review){
+ if(!review.raidHints&&previous?.approved)return retainItemIcon(previous,review);
+ const item=retainItemIcon(review,previous);
+ if(!previous?.approved||!item.raidHints||item.tierOne||previous.tierOne||isAQ40Signet(item)||
+    previous.name!==item.name||previous.slot!==item.slot||previous.weapon!==item.weapon||previous.armor!==item.armor)return item;
+ // Raid reviews replace the item record. Preserve independently verified
+ // vendor and dungeon routes for the same item from the earlier catalog.
+ const additional=previous.routes.filter(route=>route.verified===true&&route.evidence&&Array.isArray(route.raidDependencies)&&
+  independentVendorOrDungeon(route)&&!item.routes.some(existing=>existing.verified===true&&independentVendorOrDungeon(existing)&&
+   existing.type===route.type&&existing.label===route.label&&existing.faction===route.faction&&
+   existing.rank===route.rank&&existing.rep===route.rep&&existing.repFaction===route.repFaction&&
+   String(existing.classNames||[])===String(route.classNames||[])&&String(existing.raceNames||[])===String(route.raceNames||[])));
+ if(!additional.length)return item;
+ return {...item,routes:[...item.routes,...additional],
+  sourceLabels:[...new Set([...(item.sourceLabels||[]),...additional.map(route=>route.label)])],
+  sourceTypes:[...new Set([...(item.sourceTypes||[]),...additional.map(route=>route.type)])],
+  evidence:[...new Set([...(item.evidence||[]),...additional.map(route=>route.evidence)])]};
+}
 export function mergeReviewedDiscoveries(rows){
  const byId=new Map(rows.map(i=>[i.id,i]));
  for(const review of reviewedDiscoveries){
-  const previous=byId.get(review.id);
-  // Confirmed raid drops must never leak into the non-raid pool through a generic source.
-  byId.set(review.id,review.raidHints||!previous?.approved?retainItemIcon(review,previous):retainItemIcon(previous,review));
+  byId.set(review.id,mergeCatalogReview(byId.get(review.id),review));
  }
  return [...byId.values()];
 }
