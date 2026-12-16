@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gear Monkey - Full catalog audit</title><style>
+:root{color-scheme:dark;font:14px/1.5 system-ui,sans-serif;color:#e9edf4;background:#14191f}body{max-width:1400px;margin:25px auto;padding:0 16px}a{color:#edcc8c}h1{margin:10px 0}p{color:#b9c3ce}input,select,button{font:inherit;padding:8px;color:inherit;background:#202a35;border:1px solid #536173;border-radius:4px}label{display:inline-flex;flex-direction:column;margin:0 12px 12px 0}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #34404d;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#202a35}.supported{color:#76d6a6}.pending{color:#f1ce82}.unavailable{color:#aab6c4}.scroll{overflow:auto}button{cursor:pointer}#summary{background:#202a35;padding:14px;border:1px solid #536173;border-radius:5px}small{display:block;color:#aab6c4}code{overflow-wrap:anywhere}
+</style><a href="/">Back to Gear Monkey</a><h1>Full catalog audit</h1><p>All nine classes. This inventory is for testing, not equipment approval. Pending gear cannot enter Autofill. Classes below indicate explicit tooltip class restrictions, not full weapon or armor training.</p><div id="summary">Loading catalog...</div><p>Required level and item level are separate. A dash means no value was supplied. Quest rewards below item level 45 without a required level remain pending until their quest chain is checked.</p><label>Search name or item ID<input id="search" type="search" placeholder="Item name or ID"></label><label>Class restriction<select id="class"><option value="">All classes</option></select></label><label>Status<select id="state"><option value="">All</option><option value="supported">Supported route</option><option value="pending">Pending verification</option><option value="unavailable">Unavailable in Forever</option></select></label><label>Source evidence<select id="evidence"><option value="">All sources</option><option value="observed">Observed in Forever</option><option value="corroborated">Corroborated source</option><option value="none">No external confirmation</option></select></label><label>Level scope<select id="scope"><option value="">All</option></select></label><div id="count"></div><div class="scroll"><table><thead><tr><th>Item</th><th>Slot</th><th>Req.</th><th>iLvl</th><th>Class restrictions</th><th>Source / status</th><th>Parsed stats</th></tr></thead><tbody id="rows"></tbody></table></div><p><button id="prev">Previous</button> <button id="next">Next</button> <a href="/catalog-audit.json">Raw JSON report</a></p>
+<script type="module">
+const $=id=>document.getElementById(id);let data=[],page=0;const pageSize=100;
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),cl=$("class").value,state=$("state").value,scope=$("scope").value,evidence=$("evidence").value;
+ const matches=data.filter(i=>(!q||i.name.toLowerCase().includes(q)||String(i.id)===q)&&(!cl||i.classes.includes(cl))&&(!state||i.state===state)&&(!scope||i.scope===scope)&&(!evidence||(i.sourceVerification?.status||"none")===evidence));
+ page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(matches.length/pageSize)-1)));
+ $("count").textContent=matches.length.toLocaleString()+" matching items - "+(matches.length?page*pageSize+1:0)+" to "+Math.min(matches.length,(page+1)*pageSize);
+ $("prev").disabled=page===0;$("next").disabled=(page+1)*pageSize>=matches.length;
+ $("rows").replaceChildren(...matches.slice(page*pageSize,(page+1)*pageSize).map(i=>{
+  const tr=el("tr",""),name=el("td",""),link=el("a",i.name);link.href=i.link;link.target="_blank";link.rel="noopener noreferrer";name.append(link,el("small","ID "+i.id+" | "+i.scope));
+  const source=el("td",""),status=el("strong",i.state==="supported"?"Supported route":i.state==="unavailable"?"Unavailable in Forever":"Pending verification");status.className=i.state;source.append(status,el("small",i.sources.join(" / ")||"Unknown source"),el("small",i.note));
+  if(i.sourceVerification){
+   const {status,sources}=i.sourceVerification;
+   for(const s of sources){
+    const link=el("a",[s.name||s.kind+" #"+s.id,...(s.areas||[])].filter(Boolean).join(" – "));
+    if(/^https:\/\/(?:www\.wowhead\.com\/forever\/|foreverdb\.net\/|github\.com\/foreverfraddons\/forever-db\/)/.test(s.url||"")){
+     link.href=s.url;link.target="_blank";link.rel="noopener noreferrer";
+    }
+    const label=status==="unavailable"?"Availability record":s.observed?"Seen in Forever":s.corroborated?"Corroborated source":"Source lead";
+    const line=el("small",label+" · ");line.append(link);source.append(line);
+   }
+  }
+  tr.append(name,el("td",[i.slot,i.armor||i.weapon].filter(Boolean).join(" / ")),el("td",i.requiredLevel??"-"),el("td",i.itemLevel??"-"),el("td",i.classes.length===9?"No class restriction":i.classes.join(", ")),source,el("td",Object.entries(i.stats).map(([k,v])=>k+" "+v).join(", ")||"-"));return tr;
+ }));
+}
+try{
+ const response=await fetch("/catalog-audit.json");if(!response.ok)throw Error("HTTP "+response.status);const report=await response.json();data=report.items;const s=report.summary;
+ $("summary").replaceChildren(el("strong",s.equipment.toLocaleString()+" equipment records | "+s.supported.toLocaleString()+" supported routes | "+s.pending.toLocaleString()+" pending | "+(s.unavailable||0).toLocaleString()+" unavailable"),el("p",(s.sourceObserved||0).toLocaleString()+" sources observed in Forever; "+(s.sourceCorroborated||0).toLocaleString()+" corroborated sources; "+(s.sourceObservedPending||0).toLocaleString()+" observed sources still require equipment eligibility checks."),el("p",s.upstreamRecords.toLocaleString()+" upstream records; "+s.missingQuestLevel.toLocaleString()+" quest-level reviews; source snapshot "+s.upstreamUpdatedAt+". Direct complete scan: "+(s.lastCompleteWowheadScan||"not completed")+(s.lastWowheadError?" ("+s.lastWowheadError+")":"")));
+ for(const id of ["class","scope"]){const values=[...new Set(data.flatMap(i=>id==="class"?i.classes:[i.scope]))].sort();for(const v of values){const opt=el("option",v);opt.value=v;$(id).append(opt)}}
+ for(const id of ["search","class","state","scope","evidence"])$(id).addEventListener(id==="search"?"input":"change",()=>{page=0;render()});
+ $("prev").onclick=()=>{page--;render()};$("next").onclick=()=>{page++;render()};render();
+}catch(e){$("summary").textContent="Catalog audit unavailable: "+e.message}
+</script></html>
