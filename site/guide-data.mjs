@@ -1168,10 +1168,17 @@ for(const [id,slug,drops] of [
    evidence:"https://www.wowhead.com/forever/npc=10184"}
  ];
 }
-guideAcquisition[272403]=[...(guideAcquisition[272403]||[]),{
- type:"Vendor",label:"Pix Xizzix – Booty Bay · 100 Tarnished Undermine Reals",vendorId:227853,
- evidence:"https://foreverdb.net/item/272403-valiants-waistguard"
-}];
+// Equipment and prices from the Forever merchant inventory.
+export const pixXizzixRoutes=new Map([
+ [15,[228175,228176]],
+ [50,[272427,272428,272429,272430,272431,272432,272433,272434,272435,272436]],
+ [75,[272406,272407,272408,272409,272411,272413,272414,272415]],
+ [100,[272393,272394,272395,272396,272397,272398,272399,272401,272402,272403,272404,272405,272410]],
+ [125,[272437,272438,272439,272440]]
+].flatMap(([price,ids])=>ids.map(id=>[id,{
+ type:"Vendor",label:"Pix Xizzix – Booty Bay · "+price+" Tarnished Undermine Reals",vendorId:227853,
+ evidence:"https://www.wowhead.com/forever/npc=227853/pix-xizzix",confidence:"forever-vendor-listing"
+}])));
 
 // Boss-discovery loot matched by exact name to the Forever simulator item database.
 // Only unconditional stats are scored; unreconciled special effects are not estimated.

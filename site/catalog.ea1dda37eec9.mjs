@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries} from "./guide-data.fc10ad8dd04c.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.ea1dda37eec9.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){
@@ -542,6 +542,11 @@ export function normalizeAll(raw,registry=null,audit=null){
    for(const route of guideAcquisition[i.id]||[]){
     if(i.raidHints&&!route.raidDependencies?.length&&!independentVendorOrDungeon(route))continue;
     i.routes.push(makeRoute(i,route.type,route.label,{...route,confidence:"guide",rank:Math.max(i.rank,route.rank||0),rep:Math.max(i.rep,route.rep||0)}));
+   }
+   const pixRoute=pixXizzixRoutes.get(i.id);
+   if(pixRoute){
+    i.routes=i.routes.filter(route=>route.type!=="Vendor"||(route.vendorId!==pixRoute.vendorId&&!/^Pix Xizzix\b/i.test(route.label)));
+    i.routes.push(makeRoute(i,pixRoute.type,pixRoute.label,pixRoute));
    }
   }
   const tierRoutes=tierOneRoutes(i,x,tierRecipes);
