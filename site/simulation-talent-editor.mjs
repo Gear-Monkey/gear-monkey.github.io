@@ -1,13 +1,12 @@
-import {createNode as node} from "./ui.bcb04cb49a6c.mjs";
-import {editorButton as button,editorField as field,simHoverTooltip,simIcon} from "./simulation-editor-controls.bcb04cb49a6c.mjs";
-import {simTalentIssue,simTalentLimit,simTalentString,talentPoints} from "./simulation-config.bcb04cb49a6c.mjs";
-import {tooltipText} from "./simulation-tooltip-text.bcb04cb49a6c.mjs";
+import {createNode as node} from "./ui.da61776bd8db.mjs";
+import {editorButton as button,editorField as field,simHoverTooltip,simIcon} from "./simulation-editor-controls.da61776bd8db.mjs";
+import {simTalentIssue,simTalentLimit,simTalentString,talentPoints} from "./simulation-config.da61776bd8db.mjs";
+import {tooltipText} from "./simulation-tooltip-text.da61776bd8db.mjs";
 
 const total=ranks=>ranks.reduce((sum,value)=>sum+value,0);
 
 export function simulationTalentEditor({trees,spells,value,change,status,weaponSpeed}){
  let ranks=talentPoints(trees,value),treeIndex=ranks.map(total).indexOf(Math.max(...ranks.map(total)));
- let refund=false;
  const count=node("strong",{"data-talent-total":""});
  const code=node("input",{id:"sim-talent-string",type:"text",maxlength:122,spellcheck:false,value,onChange:event=>{
   const next=event.target.value.trim(),issue=simTalentIssue(trees,next);
@@ -18,10 +17,7 @@ export function simulationTalentEditor({trees,spells,value,change,status,weaponS
  const nav=node("div",{class:"sim-talent-nav","aria-label":"Talent trees"},trees.map((tree,i)=>button(tree.name,()=>{
   treeIndex=i;paint();
  },{"aria-pressed":i===treeIndex})));
- const refundButton=button("Refund mode",()=>{
-  refund=!refund;refundButton.setAttribute("aria-pressed",String(refund));
- },{class:"sim-talent-refund-mode","aria-pressed":false});
- const pointsBar=node("div",{class:"sim-adv-talent-bar"},[count,refundButton,button("Clear talents",()=>{
+ const pointsBar=node("div",{class:"sim-adv-talent-bar"},[count,button("Clear talents",()=>{
   ranks=ranks.map(tree=>tree.map(()=>0));commit();
  })]);
  for(const [index,tree] of trees.entries()){
@@ -29,7 +25,7 @@ export function simulationTalentEditor({trees,spells,value,change,status,weaponS
   const grid=node("div",{class:"sim-talent-grid"});
   const connectors=new Map();paths.push(connectors);
   tiles.push(tree.talents.map((talent,j)=>{
-   const tile=button("",()=>adjust(index,j,refund?-1:1),{class:"sim-talent-node",id:"sim-talent-"+index+"-"+j,
+   const tile=button("",()=>adjust(index,j,1),{class:"sim-talent-node",id:"sim-talent-"+index+"-"+j,
     "data-sim-tooltip":index+"/"+j});
    const rank=node("span",{class:"sim-tal-rank","aria-hidden":true});
    tile.append(simIcon(spells[talent.spellId]),rank);
@@ -105,6 +101,6 @@ export function simulationTalentEditor({trees,spells,value,change,status,weaponS
  });
  paint();
  return [pointsBar,nav,layout,
-  node("p",{class:"sim-adv-help",text:"Select a talent to spend a point. Right-click, press −, or use Refund mode to refund one."}),
+  node("p",{class:"sim-adv-help",text:"Select a talent to spend a point. Right-click or press − to refund one."}),
   node("details",{class:"sim-apl-raw"},[node("summary",{text:"Talent string"}),field("sim-talent-string","WoWSims talent string",code)])];
 }

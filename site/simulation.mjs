@@ -1,14 +1,16 @@
-import {wowSimsItems} from "./sets.bcb04cb49a6c.mjs";
-import {wowSimsRelease} from "./simulation-release.bcb04cb49a6c.mjs";
-import {simulationResultCache} from "./simulation-cache.bcb04cb49a6c.mjs";
-import {applySimConfig} from "./simulation-config.bcb04cb49a6c.mjs";
-import {collectSimDetails} from "./simulation-details.bcb04cb49a6c.mjs";
+import {wowSimsItems} from "./sets.da61776bd8db.mjs";
+import {wowSimsRelease} from "./simulation-release.da61776bd8db.mjs";
+import {simulationResultCache} from "./simulation-cache.da61776bd8db.mjs";
+import {applySimConfig} from "./simulation-config.da61776bd8db.mjs";
+import {collectSimDetails} from "./simulation-details.da61776bd8db.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationTargetErrorPct=0.1;
-export const simulationCacheBuild="b49cf1430c209caf937ba2bed634ce98aacb973f9f81210676f9f6d5e385bcff";
+export const simulationCacheBuild="87e4c36fbac27814ac6c8f768f695dae9d594752de565443cc35f708cd7f012a";
 const simulationMaxIterations=100_000;
 const precisionMetrics={tank:"PrecisionMetricTps",healer:"PrecisionMetricHps"};
+const partyBuffItems={darkspear:[12802]};
+const debuffItems={armorShatter:[12798],punctureArmor:[13204,13286,9485]};
 const races={
  Human:"RaceHuman",Dwarf:"RaceDwarf","Night Elf":"RaceNightElf",Gnome:"RaceGnome",Orc:"RaceOrc",
  Undead:"RaceUndead",Tauren:"RaceTauren",Troll:"RaceTroll",
@@ -45,12 +47,18 @@ export function simulationRequest(input,presets,database,iterations){
 
  const {raid,encounter}=structuredClone(preset);
  applySimConfig(raid,encounter,input.custom);
- const player=raid.parties[0].players[0];
+ const party=raid.parties[0],player=party.players[0];
+ const carriedItems=new Set(itemIds);
+ for(const [effects,items] of [[party.buffs,partyBuffItems],[raid.debuffs,debuffItems]]){
+  for(const [field,ids] of Object.entries(items))if(effects?.[field])for(const id of ids){
+   if(itemsById.has(id))carriedItems.add(id);
+  }
+ }
  // Only the active set supplies gear. The preset supplies talents, rotation and raid setup.
  player.race=input.race;
  player.equipment={items:input.items};
  player.database={
-  items:itemIds.map(id=>itemsById.get(id)),randomSuffixes,
+  items:[...carriedItems].map(id=>itemsById.get(id)),randomSuffixes,
   itemEffectRandPropPoints:database.itemEffectRandPropPoints,
   consumables:database.consumables,spellEffects:database.spellEffects
  };
@@ -87,7 +95,7 @@ export function simulationSummary(result,request,role){
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.bcb04cb49a6c.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.da61776bd8db.mjs",import.meta.url);
 let activeCacheBuild=simulationCacheBuild;
 const resultCache=new Map();
 const diskResults=simulationResultCache();

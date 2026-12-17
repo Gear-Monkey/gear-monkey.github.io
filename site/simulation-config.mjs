@@ -10,13 +10,12 @@ export const simTalentLimit=51;
 export const simRotationLimit=128000;
 export const simConsumeFields=[
  ["resourcePotId","Resource potion",1,1],["defensivePotId","Defensive potion",1,2],["offensivePotId","Offensive potion",1,3],
- ["flaskId","Flask",2],["foodId","Food",3],["conjuredId","Conjured item",12],["explosiveId","Explosive",5],
- ["mhImbueId","Main-hand stone or oil",6],["ohImbueId","Off-hand stone or oil",6],
- ["mhWeaponImbueId","Main-hand weapon imbue",13],["ohWeaponImbueId","Off-hand weapon imbue",13],
- ["swapMhImbueId","Swap main-hand stone or oil",6],["swapOhImbueId","Swap off-hand stone or oil",6],
- ["swapMhWeaponImbueId","Swap main-hand imbue",13],["swapOhWeaponImbueId","Swap off-hand imbue",13],
- ["potions","Additional available potions",1,0,true],["conjuredItems","Additional available conjured items",12,0,true],
- ["elixirIds","Elixirs",11,0,true],["extraIds","Other consumables",[0,4,5,7,8,9,10],0,true]
+ ["flaskId","Flask",2],["foodId","Food",3],["conjuredId","Primary utility item",12],["explosiveId","Primary explosive",5],
+ ["mhImbueId","Stone or oil",6],["ohImbueId","Stone or oil",6],
+ ["mhWeaponImbueId","Class imbue",13],["ohWeaponImbueId","Class imbue",13],
+ ["potions","Additional available potions",1,0,true],["conjuredItems","Additional utility items",12,0,true],
+ ["elixirIds","Elixirs",11,0,true],["extraIds","Other consumables",[0,4,7,8,9,10],0,true],
+ ["sideExplosives","Additional explosives",5,0,true]
 ];
 
 export function defaultSimConfig(preset){
@@ -61,7 +60,7 @@ export function simTalentIssue(trees,string){
 export function simConsumeOptions(consumables,field,classId){
  const [key, ,types,potionClass]=field;
  return consumables.filter(item=>[types].flat().includes(item.type)&&
-  (item.type!==5||Boolean(item.sideExplosive)===(key==="extraIds"))&&
+  (item.type!==5||Boolean(item.sideExplosive)===(key==="sideExplosives"))&&
   (!potionClass||item.potionClasses?.includes(potionClass))&&(!item.classAllowlist?.length||item.classAllowlist.includes(classId)));
 }
 

@@ -216,12 +216,16 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .sim-talent-path{position:absolute;pointer-events:none;z-index:1;opacity:.45;border-color:#b7a873;border-style:solid;border-width:0;border-top-width:1px}
 .sim-talent-path[data-side=left]{border-left-width:1px}.sim-talent-path[data-side=right]{border-right-width:1px}
 .sim-talent-path[data-met=true]{border-color:#c8b16b;opacity:.9}
-.sim-talent-refund-mode[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .sim-talent-nav{display:none}
 .sim-icon{display:inline-grid;place-items:center;object-fit:cover;width:28px;height:28px;flex:none;border:1px solid #806847;border-radius:3px;background:#121919;color:var(--muted);overflow:hidden}
 .sim-consume-set{margin:0 0 .65rem;padding:8px;border:1px solid var(--line);border-radius:4px;background:#181e20}
 .sim-consume-set h3{margin:0 0 6px!important}
+.sim-consume-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+.sim-consume-heading small,.sim-imbue-hand-title small{color:var(--muted);font-size:.75rem}
 .sim-consume-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:6px}
+.sim-imbue-hand{display:grid;align-content:start;gap:5px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:4px;background:#131b1c}
+.sim-imbue-hand-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 7px;font-size:.83rem}
+.sim-imbue-hand-title strong{color:var(--gold)}
 .sim-consume-pick,.sim-apl-summary{display:flex;align-items:center;gap:7px;text-align:left;min-width:0}
 .sim-consume-pick{width:100%;padding:5px}.sim-consume-pick span:last-child{min-width:0}
 .sim-consume-pick strong,.sim-consume-pick small{display:block;font-size:.8rem}
@@ -235,12 +239,30 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .sim-hover-effect{color:#8de477;margin-top:4px}
 .sim-hover-rank{margin-top:5px}.sim-hover-rank strong{color:var(--gold)}
 .sim-hover-issue{display:block;color:#f3a786;margin-top:6px}
-#sim-advanced-dialog .sim-aura-toggle{display:flex;align-items:center;gap:7px;margin:0;min-width:0;min-height:32px;color:var(--text)}
-.sim-aura-toggle input{accent-color:var(--gold)}
+.sim-aura-section{margin:0 0 12px}
+.sim-aura-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:8px}
+.sim-aura-card{min-width:0;padding:8px;border:1px solid var(--line);border-radius:4px;background:#181e20}
+.sim-aura-card h4{margin:0 0 7px;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:.84rem;color:var(--gold)}
+.sim-aura-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:5px}
+.sim-aura-tile{display:flex;align-items:center;gap:6px;width:100%;min-width:0;min-height:40px;padding:4px;text-align:left;background:#141b1c}
+.sim-aura-tile[aria-pressed=false] .sim-icon{filter:grayscale(.85) brightness(.7)}
+.sim-aura-tile[aria-pressed=true]{border-color:#7b9e62;background:#263125}
+.sim-aura-tile[aria-pressed=true] .sim-icon{border-color:#9ebc7d}
+.sim-aura-tile[aria-pressed=true] small{color:#b8dd93}
+.sim-aura-label{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+.sim-aura-label strong,.sim-aura-label small{font-size:.75rem;line-height:1.18}
+.sim-aura-label small{color:var(--muted)}
+.sim-aura-tile-settings .sim-adv-field{margin-top:5px}
 .sim-consume-picker{grid-column:1/-1;padding:8px;background:#131a1b;border:1px solid #806847;border-radius:4px}
 .sim-choice-list{display:grid;gap:4px;max-height:13rem;overflow:auto;margin-top:6px}
 .sim-choice-list button{display:flex;align-items:center;text-align:left;gap:6px;padding:4px 6px;min-width:0}
 .sim-choice-list button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.sim-choice-list .sim-consume-choice{display:grid;grid-template-columns:auto minmax(0,1fr) fit-content(36%)}
+.sim-consume-choice-name{min-width:0;overflow-wrap:anywhere}
+.sim-consume-choice-name small{display:block;color:var(--muted)}
+.sim-consume-choice-category{justify-self:end;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.sim-consume-choice-group{display:grid;gap:4px}
+.sim-consume-choice-group>strong{color:var(--gold);font-size:.76rem;padding:4px}
 .sim-apl-list{margin:6px 0;padding:0;list-style:none;display:grid;gap:5px}
 .sim-apl-row{border:1px solid var(--line);border-radius:4px;background:#191f20;min-width:0}
 .sim-apl-toolbar,.sim-apl-summary{display:flex;align-items:center;gap:4px;padding:4px}
@@ -543,4 +565,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.bcb04cb49a6c.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.da61776bd8db.mjs"></script></body></html>

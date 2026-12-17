@@ -1,10 +1,11 @@
-import {createNode as node} from "./ui.bcb04cb49a6c.mjs";
-import {simulationCacheBuild,simulationVersion} from "./simulation.bcb04cb49a6c.mjs";
-import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.bcb04cb49a6c.mjs";
-import {simulationTalentEditor} from "./simulation-talent-editor.bcb04cb49a6c.mjs";
-import {simulationConsumablesEditor} from "./simulation-consumables-editor.bcb04cb49a6c.mjs";
-import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.bcb04cb49a6c.mjs";
-import {simTimeline} from "./simulation-details.bcb04cb49a6c.mjs";
+import {createNode as node} from "./ui.da61776bd8db.mjs";
+import {simulationCacheBuild,simulationVersion} from "./simulation.da61776bd8db.mjs";
+import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.da61776bd8db.mjs";
+import {simulationTalentEditor} from "./simulation-talent-editor.da61776bd8db.mjs";
+import {simulationConsumablesEditor} from "./simulation-consumables-editor.da61776bd8db.mjs";
+import {simulationAuraEditor} from "./simulation-aura-editor.da61776bd8db.mjs";
+import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.da61776bd8db.mjs";
+import {simTimeline} from "./simulation-details.da61776bd8db.mjs";
 
 const tabs=["Encounter","Talents","Consumables","Buffs","Debuffs","Rotation","Detailed results"];
 const resultsIndex=tabs.indexOf("Detailed results");
@@ -112,8 +113,7 @@ export function createSimAdvanced(dialog,api){
   actions.hidden=tab===resultsIndex||!draft;
   $("sim-advanced-presets").hidden=tab===resultsIndex||!draft;
   if(!draft)return;
-  const content=[renderEncounter,renderTalents,renderConsumables,()=>renderAuras([["raidBuffs","Raid buffs"],
-   ["partyBuffs","Party buffs"],["playerBuffs","Personal buffs"]]),()=>renderAuras([["debuffs","Enemy debuffs"]]),renderRotation,renderResults][tab]();
+  const content=[renderEncounter,renderTalents,renderConsumables,()=>renderAuras(false),()=>renderAuras(true),renderRotation,renderResults][tab]();
   sheet.replaceChildren(...content);
  }
  function renderEncounter(){
@@ -135,25 +135,8 @@ export function createSimAdvanced(dialog,api){
    race:context.race,value:draft.consumables,equipment:context.equipment,
    order:{...context.consumableOrder,enemyType:draft.enemyType,enemyLevel:draft.enemyLevel}});
  }
- function renderAuras(groups){
-  return groups.map(([scope,title])=>{
-   const effects=draft[scope];
-   const controls=metadata.auras[scope].map(({field:key,label,kind,ranks,max})=>{
-    const id="sim-"+scope+"-"+key,current=effects[key];
-    const write=value=>{effects[key]=value;};
-    if(kind==="Boolean")return node("label",{class:"sim-aura-toggle",for:id},[
-     node("input",{id,type:"checkbox",checked:current?"":null,onChange:event=>write(event.target.checked)}),node("span",{text:label})]);
-    if(kind==="Number")return field(id,label,node("input",{id,type:"number",min:0,step:"any",value:current??0,
-     onInput:event=>write(event.target.value===""?0:event.target.valueAsNumber)}));
-    if(kind==="Tristate"){
-     const states=["Missing","Regular","Improved"].map((name,index)=>["TristateEffect"+name,index?name:"Off"]);
-     return field(id,label,selectInput(id,typeof current==="number"?states[current]?.[0]:current??states[0][0],states,write));
-    }
-    const levels=ranks??Array.from({length:max},(_,index)=>String(index+1));
-    return field(id,label,selectInput(id,current??0,[[0,"Off"],...levels.map((text,index)=>[index+1,text])],value=>write(Number(value))));
-   });
-   return node("section",{class:"sim-consume-set"},[node("h3",{text:title}),node("div",{class:"sim-adv-grid"},controls)]);
-  });
+ function renderAuras(debuffs){
+  return simulationAuraEditor({metadata,draft,debuffs,role:context.role});
  }
  function renderRotation(){
   const options={...draft,rotation:defaults.rotation};
