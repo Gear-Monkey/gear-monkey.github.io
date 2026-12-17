@@ -339,11 +339,40 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .slot button.slot-enchant{display:block;max-width:100%;min-height:24px;padding:2px 0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:.74rem;text-align:left;white-space:normal}
 .slot button.slot-enchant.applied{color:var(--green)}
 .slot button.slot-enchant:hover,.slot button.slot-enchant:focus-visible{color:var(--gold);text-decoration:underline}
-#enchant-dialog{width:min(430px,calc(100vw - 2rem))}
-#enchant-dialog select{max-width:100%;width:100%}
-#enchant-item{color:var(--gold);overflow-wrap:anywhere;margin:0 0 .8rem}
-#enchant-description,#enchant-source,#enchant-proc-note{margin:.65rem 0;overflow-wrap:anywhere}
+#enchant-dialog{width:min(43rem,calc(100vw - 24px));max-height:90dvh;margin:auto;padding:clamp(12px,2vw,20px)}
+#enchant-dialog .dialog-head{justify-content:space-between;margin:0 0 12px}
+#enchant-form{display:grid;gap:12px;margin:0}
+.enchant-layout{display:grid;grid-template-columns:minmax(8rem,12rem) minmax(0,1fr);gap:12px;align-items:start}
+#enchant-slots{display:grid;gap:5px;max-height:min(23rem,56dvh);overflow:auto;padding:3px;scrollbar-gutter:stable}
+.enchant-slot-choice{display:grid;grid-template-columns:30px minmax(0,1fr);gap:7px;align-items:center;min-height:48px;margin:0;padding:6px;text-align:left;background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.enchant-slot-choice:hover{border-color:var(--gold)}
+.enchant-slot-choice[aria-pressed=true]{background:#342c21;border-color:var(--gold);box-shadow:inset 2px 0 var(--gold)}
+.enchant-slot-choice:focus-visible,#enchant-choice:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.enchant-slot-choice :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.enchant-slot-choice small{font-size:.72rem;color:var(--muted)}
+.enchant-slot-choice.has-enchant small{color:var(--green)}
+.enchant-slot-choice.pending-enchant small{color:var(--gold)}
+.enchant-slot-choice .item-art,.enchant-slot-choice .icon{width:30px;height:30px;display:block}
+.enchant-editor{display:grid;min-width:0;gap:12px;padding:12px;border:1px solid var(--line);border-radius:3px;background:#1d2527}
+#enchant-item{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+#enchant-item .item-art{flex:none}
+#enchant-item :is(small,strong){display:block}
+.enchant-field label{margin:0 0 4px}
+#enchant-choice{width:100%;min-width:0;max-width:100%;background:#161c1d}
+.enchant-preview{display:grid;gap:5px;align-content:start;min-height:5rem;padding:10px 12px;border:1px solid var(--line);border-inline-start:2px solid var(--gold);border-radius:3px;background:#161c1d;overflow-wrap:anywhere}
+#enchant-effect{color:var(--gold)}
+.enchant-preview p{margin:0}
 #enchant-description:empty,#enchant-source:empty{display:none}
+.enchant-footer{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+#enchant-feedback{min-width:0;color:var(--green);font-size:.8rem;overflow-wrap:anywhere}
+#enchant-apply{flex:none;margin:0}
+@media(max-width:560px){
+ .enchant-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+ #enchant-slots{display:flex;overflow:auto;scrollbar-gutter:auto}
+ .enchant-slot-choice{flex:0 0 8rem}
+ .enchant-slot-choice[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)}
+ .enchant-editor{gap:8px;padding:9px}
+}
 .finder-catalog-info{display:grid;gap:4px;padding:10px 12px;border-top:1px solid var(--line);background:#1d2527;color:var(--muted);font-size:12px}
 .wish-button{color:var(--gold)}
 .itemrow .wish-button{display:inline-flex;align-items:center;gap:4px;margin:0 0 0 6px;padding:3px 6px;vertical-align:middle;line-height:1.2}
@@ -465,7 +494,7 @@ try {
 <small id="weight-feedback" role="status"></small>
 </form></details></section>
 </div></aside>
-<section class="panel"><div class="panelhead"><h2>Gear Set</h2><div class="gear-header-actions"><span id="two-hand-wrap" hidden><button id="two-hand-mode" type="button" aria-label="2H · Two hander mode" aria-pressed="false" aria-describedby="two-hand-help">2H</button><span id="two-hand-help" class="raw-help" role="tooltip">Two hander mode. Turn on to use only two handed weapons. Turn off to show the off hand slot.</span></span><span id="rogue-mode-wrap" hidden><button id="rogue-mode" type="button" aria-label="Assassination active. Switch to Subtlety." aria-describedby="rogue-mode-help">Ass</button><span id="rogue-mode-help" class="raw-help" role="tooltip">Switches between Assassination and Subtlety specs.</span></span><span id="def-cap-wrap" hidden><button id="def-cap-mode" type="button" aria-label="Defense cap mode" aria-pressed="false" aria-describedby="def-cap-help">DEF CAP</button><span id="def-cap-help" class="raw-help" role="tooltip">Prioritize 440 total Defense, including talents and other bonus Defense. If the cap is unavailable, prioritize getting as close as possible. Once capped, use the usual stat weights.</span></span><select id="gear-set-choice" aria-label="Gear set"></select><button type="button" id="set-new">New set</button><button type="button" id="set-edit">Edit</button><button id="unlock-all" type="button">Unlock all</button><button id="clear" title="Clear unlocked slots">Clear</button></div></div><div class="body"><div id="summary" class="summary"><div id="summary-primary" class="summary-metrics"></div><section class="metric sim-card" id="sim-card" hidden aria-labelledby="sim-card-title"><div class="sim-card-heading"><h3 id="sim-card-title"><a class="wowsims-link" id="open-wowsims-card" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="sim-link-feedback">WoWSims</a></h3><div class="sim-card-actions"><button type="button" id="sim-advanced" aria-haspopup="dialog" aria-controls="sim-advanced-dialog" aria-label="Adv simulation settings">Adv</button><button type="button" id="sim-set" aria-controls="sim-results">Sim DPS</button></div></div><p id="sim-link-feedback" class="sim-link-feedback" role="status"></p><div id="sim-results" class="sim-results" hidden><dl id="sim-metrics"></dl><p id="sim-feedback" role="status"></p></div></section><section class="metric sim-card" id="downranking-card" aria-labelledby="downranking-title" hidden><div class="sim-card-heading"><h3 id="downranking-title">Healing downranking</h3><button type="button" id="open-downranking" aria-haspopup="dialog" aria-controls="downranking-dialog">Open calculator</button></div></section><div id="summary-tank" class="summary-metrics"></div></div><div id="lock-note" class="lock-note" role="status"></div><div id="gear" class="gear"></div><section id="gear-set-bonuses" class="gear-set-bonuses" aria-labelledby="gear-set-bonuses-label" hidden><h3 id="gear-set-bonuses-label">Active set bonuses</h3><div id="gear-set-bonuses-list"></div></section><div class="bottom">Choose an equipment slot in Gear Finder. Lock a slot to keep its item during Autofill. Not a DPS simulation.</div></div></section>
+<section class="panel"><div class="panelhead"><h2>Gear Set</h2><div class="gear-header-actions"><span id="two-hand-wrap" hidden><button id="two-hand-mode" type="button" aria-label="2H · Two hander mode" aria-pressed="false" aria-describedby="two-hand-help">2H</button><span id="two-hand-help" class="raw-help" role="tooltip">Two hander mode. Turn on to use only two handed weapons. Turn off to show the off hand slot.</span></span><span id="rogue-mode-wrap" hidden><button id="rogue-mode" type="button" aria-label="Assassination active. Switch to Subtlety." aria-describedby="rogue-mode-help">Ass</button><span id="rogue-mode-help" class="raw-help" role="tooltip">Switches between Assassination and Subtlety specs.</span></span><span id="def-cap-wrap" hidden><button id="def-cap-mode" type="button" aria-label="Defense cap mode" aria-pressed="false" aria-describedby="def-cap-help">DEF CAP</button><span id="def-cap-help" class="raw-help" role="tooltip">Prioritize 440 total Defense, including talents and other bonus Defense. If the cap is unavailable, prioritize getting as close as possible. Once capped, use the usual stat weights.</span></span><select id="gear-set-choice" aria-label="Gear set"></select><button type="button" id="set-new">New set</button><button type="button" id="set-edit">Edit</button><button id="unlock-all" type="button">Unlock all</button><button id="clear" title="Clear unlocked gear and all enchants">Clear</button></div></div><div class="body"><div id="summary" class="summary"><div id="summary-primary" class="summary-metrics"></div><section class="metric sim-card" id="sim-card" hidden aria-labelledby="sim-card-title"><div class="sim-card-heading"><h3 id="sim-card-title"><a class="wowsims-link" id="open-wowsims-card" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="sim-link-feedback">WoWSims</a></h3><div class="sim-card-actions"><button type="button" id="sim-advanced" aria-haspopup="dialog" aria-controls="sim-advanced-dialog" aria-label="Adv simulation settings">Adv</button><button type="button" id="sim-set" aria-controls="sim-results">Sim DPS</button></div></div><p id="sim-link-feedback" class="sim-link-feedback" role="status"></p><div id="sim-results" class="sim-results" hidden><dl id="sim-metrics"></dl><p id="sim-feedback" role="status"></p></div></section><section class="metric sim-card" id="downranking-card" aria-labelledby="downranking-title" hidden><div class="sim-card-heading"><h3 id="downranking-title">Healing downranking</h3><button type="button" id="open-downranking" aria-haspopup="dialog" aria-controls="downranking-dialog">Open calculator</button></div></section><div id="summary-tank" class="summary-metrics"></div></div><div id="lock-note" class="lock-note" role="status"></div><div id="gear" class="gear"></div><section id="gear-set-bonuses" class="gear-set-bonuses" aria-labelledby="gear-set-bonuses-label" hidden><h3 id="gear-set-bonuses-label">Active set bonuses</h3><div id="gear-set-bonuses-list"></div></section><div class="bottom">Choose an equipment slot in Gear Finder. Lock a slot to keep its item during Autofill. Not a DPS simulation.</div></div></section>
 <section class="catalog" aria-label="Gearing options">
  <div id="gearing-tabs" class="gearing-tabs" role="tablist" aria-label="Gearing options">
   <button id="gear-finder-tab" type="button" role="tab" aria-controls="gear-finder" aria-selected="true">Gear Finder</button>
@@ -500,15 +529,22 @@ try {
 </section>
 </main><footer class="bottom"><div class="notice"><strong>Early access catalog.</strong> World of Warcraft: Forever. Refresh imports high level gear from a Wowhead Forever data cache. Test, placeholder and unavailable items are excluded. Only supported acquisition routes can be equipped; research mode shows in-scope gear with unconfirmed sources or level requirements. Passive stats and supported set bonuses are scored. Weapon Raw stats and Trinket Raw stats independently limit ranking to weighted passive stats. Proc uptime and other set bonuses are not fully simulated.</div> Unofficial fan project. Catalog discovery review 14 December 2026. Source: Wowhead item tooltips for Forever and ForeverDB observations in game / auction listings. All game assets belong to their respective owners. <a href="https://www.wowhead.com/forever/" target="_blank" rel="noopener">Wowhead Forever</a> · <a href="https://foreverdb.net/" target="_blank" rel="noopener">ForeverDB</a>.</footer></div><dialog id="autofill-exclusions" class="autofill-exclusions" aria-labelledby="blacklist-title"><div class="dialog-head"><h2 id="blacklist-title">Blacklist</h2><button data-close>Close</button></div><p>Autofill skips these items for the current set.</p><p id="blacklist-empty">No items on the blacklist.</p><ul id="exclusions-list"></ul></dialog>
 <dialog id="enchant-dialog" aria-labelledby="enchant-title">
- <div class="dialog-head"><h2 id="enchant-title">Enchant equipment</h2><button type="button" data-close>Close</button></div>
+ <div class="dialog-head"><h2 id="enchant-title">Enchant gear</h2><button type="button" data-close>Close</button></div>
  <form id="enchant-form">
-  <p id="enchant-item"></p>
-  <label for="enchant-choice">Enchantment</label>
-  <select id="enchant-choice"></select>
-  <p id="enchant-description" aria-live="polite"></p>
-  <p id="enchant-source" class="source"></p>
-  <p id="enchant-proc-note" class="source" hidden>Sim DPS includes supported enchant procs.</p>
-  <button type="submit" class="primary">Apply</button>
+  <div class="enchant-layout">
+   <nav id="enchant-slots" aria-label="Enchant slots"></nav>
+   <div class="enchant-editor">
+    <div id="enchant-item"></div>
+    <div class="enchant-field"><label for="enchant-choice">Enchantment</label><select id="enchant-choice"></select></div>
+    <div class="enchant-preview">
+     <strong id="enchant-effect" aria-live="polite"></strong>
+     <p id="enchant-description"></p>
+     <p id="enchant-source" class="source"></p>
+     <p id="enchant-proc-note" class="source" hidden>Sim DPS includes supported enchant procs.</p>
+    </div>
+   </div>
+  </div>
+  <div class="enchant-footer"><span id="enchant-feedback" role="status"></span><button id="enchant-apply" type="submit" class="primary" disabled>Apply changes</button></div>
  </form>
 </dialog>
 <dialog id="weight-preset-dialog" aria-labelledby="weight-dialog-title">
@@ -588,4 +624,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.c2651de2b6c1.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.cce01cade75f.mjs"></script></body></html>

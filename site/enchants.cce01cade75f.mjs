@@ -1,4 +1,4 @@
-import {enchantData} from "./assets/wowsims/enchant-data.c2651de2b6c1.mjs";
+import {enchantData} from "./assets/wowsims/enchant-data.cce01cade75f.mjs";
 
 const classIds={Warrior:1,Paladin:2,Hunter:3,Rogue:4,Priest:5,Shaman:7,Mage:8,Warlock:9,Druid:11};
 const itemTypes={Head:1,Neck:2,Shoulder:3,Back:4,Chest:5,Wrist:6,Hands:7,Waist:8,Legs:9,Feet:10,Finger:11,Trinket:12,
@@ -38,6 +38,12 @@ export function selectedEnchant(item,profile,id){
 export function savedEnchants(value,count){
  if(!Array.isArray(value))return [];
  return value.slice(0,count).map(id=>enchantsById.has(id)?id:null);
+}
+
+export function enchantLabel(enchant,{short=false,disambiguate=false}={}){
+ const {name,description}=enchant;
+ if(description&&description!==name&&(disambiguate||/\barcanum\b/i.test(name)))return name+" · "+description;
+ return short&&description?description:name;
 }
 
 const statKeys=["str","agi","sta","int","healing","sp","arcanePower","firePower","frostPower","holyPower","naturePower","shadowPower",
