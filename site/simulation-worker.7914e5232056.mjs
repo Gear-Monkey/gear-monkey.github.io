@@ -1,0 +1,92 @@
+import {simulationRequest,simulationSummary,simulationVersion} from "./simulation.7914e5232056.mjs";
+import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.7914e5232056.mjs";
+
+const workerUrl=new URL(import.meta.url);
+const retry=workerUrl.searchParams.get("retry");
+
+async function asset(name){
+ const file=name==="sim-presets"?"sim-presets.json.gz":
+  name+"-"+simulationVersion+(name==="engine"?".wasm":".json")+".gz";
+ const url=new URL("./assets/wowsims/"+file,import.meta.url);
+ if(name==="sim-presets")url.searchParams.set("version",simulationVersion);
+ if(retry)url.searchParams.set("retry",retry);
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Could not load the WoWSims "+name+" (HTTP "+response.status+").");
+ return new Response(response.body.pipeThrough(new DecompressionStream("gzip")));
+}
+
+async function startEngine(module){
+ const runtime=new URL("./assets/wowsims/wasm_exec-"+simulationVersion+".js",import.meta.url);
+ if(retry)runtime.searchParams.set("retry",retry);
+ await import(runtime.href);
+ const go=new globalThis.Go();
+ const instance=await WebAssembly.instantiate(module,go.importObject);
+ const ready=Promise.withResolvers();
+ globalThis.wasmready=ready.resolve;
+ go.run(instance).then(()=>ready.reject(new Error("The WoWSims engine stopped.")),ready.reject);
+ await ready.promise;
+}
+
+function simulate(request){
+ const raw=globalThis.raidSimJson(JSON.stringify(request));
+ return raw?JSON.parse(raw):null;
+}
+
+function sendToWorker(worker,input){
+ return new Promise((resolve,reject)=>{
+  worker.onmessage=({data})=>data.error?reject(new Error(data.error)):resolve(data);
+  worker.onerror=event=>{event.preventDefault();reject(new Error("A WoWSims worker stopped."));};
+  worker.postMessage(input);
+ });
+}
+
+async function startBlockWorker({data:{module,request}}){
+ try{
+  await startEngine(module);
+  self.onmessage=({data:{offset,iterations}})=>{
+   try{self.postMessage(simulationBlock(request,offset,iterations,simulate));}
+   catch(error){self.postMessage({error:error.message});}
+  };
+  self.postMessage({ready:true});
+ }catch(error){self.postMessage({error:error.message});}
+}
+
+async function simulateSet({data:input}){
+ let startup=true;
+ const workers=[];
+ const closeWorkers=()=>{for(const worker of workers.splice(0))worker.terminate();};
+ try{
+  const [presets,database]=await Promise.all([
+   asset("sim-presets").then(response=>response.json()),
+   asset("sim-data").then(response=>response.json())
+  ]);
+  startup=false;
+  const request=simulationRequest(input,presets,database);
+  startup=true;
+  const module=await WebAssembly.compile(await (await asset("engine")).arrayBuffer());
+  const count=Math.min(8,Math.floor((self.navigator.hardwareConcurrency??1)/2));
+  // Use the native full run for healing or health-based encounters, which can need a presim.
+  if(count>1&&input.role!=="healer"&&!request.encounter.useHealth){
+   const url=new URL(workerUrl);
+   url.searchParams.set("block","1");
+   try{
+    for(let i=0;i<count;i++)workers.push(new Worker(url,{type:"module"}));
+    await Promise.all(workers.map(worker=>sendToWorker(worker,{module,request})));
+   }catch{closeWorkers();}
+  }
+  if(workers.length===0)await startEngine(module);
+  startup=false;
+  self.postMessage({running:true});
+  const resultData=workers.length?await runPrecisionBlocks(request,
+   workers.map(worker=>(offset,iterations)=>sendToWorker(worker,{offset,iterations})),
+   progress=>self.postMessage({progress})):simulate(request);
+  const result=simulationSummary(resultData,request,input.role);
+  self.postMessage({result:{...result,version:simulationVersion}});
+ }catch(error){
+  self.postMessage({error:error.message||"WoWSims could not run this set.",startup});
+ }finally{
+  closeWorkers();
+ }
+}
+
+self.onmessage=workerUrl.searchParams.has("block")?startBlockWorker:simulateSet;

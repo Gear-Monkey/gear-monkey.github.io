@@ -1,8 +1,10 @@
-import {wowSimsItems} from "./sets.cacea7994b1d.mjs";
-import {wowSimsRelease} from "./simulation-release.cacea7994b1d.mjs";
+import {wowSimsItems} from "./sets.7914e5232056.mjs";
+import {wowSimsRelease} from "./simulation-release.7914e5232056.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
-export const simulationIterations=300;
+export const simulationTargetErrorPct=0.1;
+const simulationMaxIterations=100_000;
+const precisionMetrics={tank:"PrecisionMetricTps",healer:"PrecisionMetricHps"};
 const races={
  Human:"RaceHuman",Dwarf:"RaceDwarf","Night Elf":"RaceNightElf",Gnome:"RaceGnome",Orc:"RaceOrc",
  Undead:"RaceUndead",Tauren:"RaceTauren",Troll:"RaceTroll",
@@ -21,7 +23,7 @@ export function simulationInput(settings,profile,picks,pendingIds){
  };
 }
 
-export function simulationRequest(input,presets,database){
+export function simulationRequest(input,presets,database,iterations){
  const preset=presets[input.preset];
  if(!preset||!input.race)throw new Error("This character has no WoWSims simulation preset.");
  const itemIds=[...new Set(input.items.flatMap(item=>item.id?[item.id]:[]))];
@@ -44,13 +46,22 @@ export function simulationRequest(input,presets,database){
   itemEffectRandPropPoints:database.itemEffectRandPropPoints,
   consumables:database.consumables,spellEffects:database.spellEffects
  };
- return {raid,encounter,type:"SimTypeIndividual",simOptions:{iterations:simulationIterations,randomSeed:"12063"}};
+ const simOptions={iterations:iterations??simulationMaxIterations,randomSeed:"12063"};
+ if(iterations===undefined){
+  simOptions.precision={targetErrorPct:simulationTargetErrorPct,metric:precisionMetrics[input.role]??"PrecisionMetricDps"};
+ }
+ return {raid,encounter,type:"SimTypeIndividual",simOptions};
 }
 
 export function simulationSummary(result,request,role){
  if(result?.error?.message)throw new Error(result.error.message.split("\n")[0]);
  const player=result?.raidMetrics?.parties?.[0]?.players?.[0];
- if(!player||result.iterationsDone!==request.simOptions.iterations){
+ const {iterations:limit,precision}=request.simOptions;
+ const completed=result?.iterationsDone,errorPct=result?.errorPct;
+ const validCount=Number.isInteger(completed)&&completed>0&&completed<=limit;
+ const reachedTarget=precision&&Number.isFinite(errorPct)&&errorPct>=0&&errorPct<=precision.targetErrorPct;
+ const validPrecision=!precision||Number.isFinite(errorPct)&&errorPct>=0;
+ if(!player||!validCount||!validPrecision||(!reachedTarget&&completed!==limit)){
   throw new Error("WoWSims could not finish this simulation.");
  }
  const dps=player.dps;
@@ -61,17 +72,24 @@ export function simulationSummary(result,request,role){
   role==="tank"?[["TPS",player.threat?.avg],["Damage taken / sec",player.dtps?.avg],dpsMetric]:[dpsMetric];
  if(metrics.some(([,value])=>!Number.isFinite(value)))throw new Error("WoWSims returned incomplete results.");
  return {
-  metrics,iterations:result.iterationsDone,duration:result.avgIterationDuration||request.encounter.duration,
+  metrics,iterations:completed,duration:result.avgIterationDuration||request.encounter.duration,
+  ...(precision?{precision:{errorPct,targetErrorPct:precision.targetErrorPct,reachedTarget}}:{}),
   targets:request.encounter.targets.length
  };
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.cacea7994b1d.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.7914e5232056.mjs",import.meta.url);
+const resultCache=new Map();
 
-export async function runSetSimulation(input,{signal,onRunning,onRetry}){
+export async function runSetSimulation(input,{signal,onRunning,onRetry,onProgress}){
+ signal.throwIfAborted();
+ const key=JSON.stringify([input.preset,input.role,input.race,input.items]);
+ const cached=resultCache.get(key);
+ if(cached)return {...cached,cached:true};
+ let result;
  try{
-  return await runWorker(workerUrl,input,signal,onRunning);
+  result=await runWorker(workerUrl,input,signal,onRunning,onProgress);
  }catch(error){
   if(!(error instanceof SimulationStartupError))throw error;
   signal.throwIfAborted();
@@ -79,18 +97,23 @@ export async function runSetSimulation(input,{signal,onRunning,onRetry}){
   const currentWorker=new URL("simulation-worker.mjs",import.meta.url);
   currentWorker.searchParams.set("retry",Date.now());
   onRetry?.();
-  const result=await runWorker(currentWorker,input,signal,onRunning);
+  result=await runWorker(currentWorker,input,signal,onRunning,onProgress);
   workerUrl=currentWorker;
-  return result;
+  resultCache.clear();
  }
+ if(result.precision){
+  if(resultCache.size>=32)resultCache.delete(resultCache.keys().next().value);
+  resultCache.set(key,result);
+ }
+ return result;
 }
 
-function runWorker(url,input,signal,onRunning){
+function runWorker(url,input,signal,onRunning,onProgress){
  return new Promise((resolve,reject)=>{
   signal.throwIfAborted();
   const worker=new Worker(url,{type:"module"});
   let running=false;
-  const timer=setTimeout(()=>finish(reject,new Error("WoWSims timed out. Try running the set again.")),75000);
+  const timer=setTimeout(()=>finish(reject,new SimulationStartupError("WoWSims took too long to load. Try running the set again.")),75000);
   const abort=()=>finish(reject,signal.reason);
   function finish(callback,value){
    clearTimeout(timer);
@@ -106,7 +129,8 @@ function runWorker(url,input,signal,onRunning){
    finish(reject,error);
   };
   worker.onmessage=({data})=>{
-   if(data.running){running=true;onRunning();}
+   if(data.running){running=true;clearTimeout(timer);onRunning();}
+   else if(data.progress)onProgress?.(data.progress);
    else if(data.error)finish(reject,data.startup?new SimulationStartupError(data.error):new Error(data.error));
    else finish(resolve,data.result);
   };
