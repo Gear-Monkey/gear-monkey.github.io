@@ -20,17 +20,27 @@ export function simulationBlock(request,offset,iterations,simulate){
 export async function runPrecisionBlocks(request,simulateBlocks,onProgress){
  const {iterations:limit,precision}=request.simOptions;
  const totals={};
- let completed=0,totalDuration=0,errorPct=0;
+ const waiting=[...simulateBlocks],pending=new Map();
+ let next=0,completed=0,totalDuration=0,stopped=false;
  const metric=metricField[precision.metric];
- while(completed<limit){
-  const group=simulateBlocks.slice(0,Math.ceil((limit-completed)/blockSize));
-  const blocks=await Promise.allSettled(group.map((simulate,index)=>{
-   const offset=completed+index*blockSize;
-   return simulate(offset,Math.min(blockSize,limit-offset));
-  }));
-  // Consume rounds in seed order, even when later workers finish first.
-  for(const block of blocks){
-   if(block.status==="rejected")throw block.reason;
+ const reportEvery=simulateBlocks.length*blockSize;
+ function fill(){
+  while(!stopped&&waiting.length&&next<limit&&pending.size<simulateBlocks.length*2){
+   const simulate=waiting.pop(),offset=next;
+   next+=blockSize;
+   pending.set(offset,Promise.resolve().then(()=>simulate(offset,Math.min(blockSize,limit-offset))).then(
+    value=>({value}),error=>({error})
+   ).finally(()=>{waiting.push(simulate);fill();}));
+  }
+ }
+
+ fill();
+ try{
+  // Workers take new blocks as they free up. Decisions still use the original seed order.
+  while(completed<limit){
+   const block=await pending.get(completed);
+   pending.delete(completed);
+   if("error" in block)throw block.error;
    const {iterations,duration,metrics}=block.value;
    for(const [field,{avg,n,sumSq}] of Object.entries(metrics)){
     if(!Number.isFinite(avg)||n!==iterations||!Number.isFinite(sumSq))throw new Error("WoWSims returned incomplete statistics.");
@@ -47,11 +57,16 @@ export async function runPrecisionBlocks(request,simulateBlocks,onProgress){
    }
    const {avg,stdev}=player[metric];
    // Same stopping rule as WoWSims' PrecisionTarget, based on the 95% interval of the mean.
-   errorPct=avg>0?confidenceZ*stdev/Math.sqrt(completed)/avg*100:0;
+   const errorPct=avg>0?confidenceZ*stdev/Math.sqrt(completed)/avg*100:0;
    if(completed===limit||(completed>=minimumIterations&&errorPct<=precision.targetErrorPct)){
     return {raidMetrics:{parties:[{players:[player]}]},iterationsDone:completed,avgIterationDuration:totalDuration/completed,errorPct};
    }
+   if(completed===blockSize||completed%reportEvery===0){
+    onProgress?.({iterations:completed,errorPct,averageDps:player.dps?.avg});
+   }
+   fill();
   }
-  onProgress?.({iterations:completed,errorPct});
+ }finally{
+  stopped=true;
  }
 }
