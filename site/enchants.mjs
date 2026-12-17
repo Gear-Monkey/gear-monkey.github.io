@@ -1,4 +1,4 @@
-import {enchantData} from "./assets/wowsims/enchant-data.cce01cade75f.mjs";
+import {enchantData} from "./assets/wowsims/enchant-data.36816b4fbd98.mjs";
 
 const classIds={Warrior:1,Paladin:2,Hunter:3,Rogue:4,Priest:5,Shaman:7,Mage:8,Warlock:9,Druid:11};
 const itemTypes={Head:1,Neck:2,Shoulder:3,Back:4,Chest:5,Wrist:6,Hands:7,Waist:8,Legs:9,Feet:10,Finger:11,Trinket:12,
@@ -19,7 +19,7 @@ for(const enchant of enchantData){
 
 function applies(enchant,item,profile){
  const {enchantType:type}=enchant;
- return (!enchant.classAllowlist?.length||enchant.classAllowlist.includes(classIds[profile.className]))&&
+ return enchant.available===true&&(!enchant.classAllowlist?.length||enchant.classAllowlist.includes(classIds[profile.className]))&&
   (type!==1||item.slot==="Two-Hand")&&(type!==4||item.weapon==="Staff")&&
   (type===2)===(item.weapon==="Shield")&&(type===5)===(item.weapon==="Held In Off-hand")&&
   (enchant.type!==14||scopeWeapons.has(item.weapon));
@@ -40,10 +40,10 @@ export function savedEnchants(value,count){
  return value.slice(0,count).map(id=>enchantsById.has(id)?id:null);
 }
 
-export function enchantLabel(enchant,{short=false,disambiguate=false}={}){
+export function enchantLabel(enchant,{disambiguate=false}={}){
  const {name,description}=enchant;
  if(description&&description!==name&&(disambiguate||/\barcanum\b/i.test(name)))return name+" · "+description;
- return short&&description?description:name;
+ return name;
 }
 
 const statKeys=["str","agi","sta","int","healing","sp","arcanePower","firePower","frostPower","holyPower","naturePower","shadowPower",

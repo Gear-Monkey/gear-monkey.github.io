@@ -347,7 +347,7 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .enchant-slot-choice{display:grid;grid-template-columns:30px minmax(0,1fr);gap:7px;align-items:center;min-height:48px;margin:0;padding:6px;text-align:left;background:var(--panel);border:1px solid var(--line);box-shadow:none}
 .enchant-slot-choice:hover{border-color:var(--gold)}
 .enchant-slot-choice[aria-pressed=true]{background:#342c21;border-color:var(--gold);box-shadow:inset 2px 0 var(--gold)}
-.enchant-slot-choice:focus-visible,#enchant-choice:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.enchant-slot-choice:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .enchant-slot-choice :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .enchant-slot-choice small{font-size:.72rem;color:var(--muted)}
 .enchant-slot-choice.has-enchant small{color:var(--green)}
@@ -357,8 +357,20 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 #enchant-item{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
 #enchant-item .item-art{flex:none}
 #enchant-item :is(small,strong){display:block}
-.enchant-field label{margin:0 0 4px}
-#enchant-choice{width:100%;min-width:0;max-width:100%;background:#161c1d}
+.enchant-field{display:grid;gap:5px;min-width:0}
+#enchant-choice-label{font-size:.8rem;color:var(--muted)}
+#enchant-choice{max-height:min(17rem,38dvh);overflow:auto;scrollbar-gutter:stable;border:1px solid var(--line);border-radius:3px;background:#161c1d}
+.enchant-option.itemrow{grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:6px 8px;cursor:pointer}
+.enchant-option:first-child{border-top:0}
+.enchant-option:has(input:checked){background:#342c21;box-shadow:inset 2px 0 var(--gold)}
+.enchant-option:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:-2px}
+.enchant-option :is(.item-art,.icon,.enchant-option-empty){width:30px;height:30px}
+.enchant-option-empty{display:grid;place-items:center;border:1px solid var(--line);border-radius:3px;color:var(--muted)}
+.enchant-option-info{min-width:0;overflow-wrap:anywhere}
+.enchant-option-info :is(strong,small){display:block}
+.enchant-option-info .itemname{color:var(--gold);font-size:.82rem}
+.enchant-option-info .source{margin:2px 0 0}
+.enchant-option input{margin:0;accent-color:var(--gold)}
 .enchant-preview{display:grid;gap:5px;align-content:start;min-height:5rem;padding:10px 12px;border:1px solid var(--line);border-inline-start:2px solid var(--gold);border-radius:3px;background:#161c1d;overflow-wrap:anywhere}
 #enchant-effect{color:var(--gold)}
 .enchant-preview p{margin:0}
@@ -372,6 +384,7 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
  .enchant-slot-choice{flex:0 0 8rem}
  .enchant-slot-choice[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)}
  .enchant-editor{gap:8px;padding:9px}
+ #enchant-choice{max-height:min(14rem,31dvh)}
 }
 .finder-catalog-info{display:grid;gap:4px;padding:10px 12px;border-top:1px solid var(--line);background:#1d2527;color:var(--muted);font-size:12px}
 .wish-button{color:var(--gold)}
@@ -535,7 +548,10 @@ try {
    <nav id="enchant-slots" aria-label="Enchant slots"></nav>
    <div class="enchant-editor">
     <div id="enchant-item"></div>
-    <div class="enchant-field"><label for="enchant-choice">Enchantment</label><select id="enchant-choice"></select></div>
+    <div class="enchant-field">
+     <strong id="enchant-choice-label">Available enchants</strong>
+     <div id="enchant-choice" role="radiogroup" aria-labelledby="enchant-choice-label"></div>
+    </div>
     <div class="enchant-preview">
      <strong id="enchant-effect" aria-live="polite"></strong>
      <p id="enchant-description"></p>
@@ -624,4 +640,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.cce01cade75f.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.36816b4fbd98.mjs"></script></body></html>
