@@ -336,6 +336,14 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .finder-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .finder-toolbar button{flex:none}
 .finder-more:has(#more[hidden]){display:none}
+.slot button.slot-enchant{display:block;max-width:100%;min-height:24px;padding:2px 0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:.74rem;text-align:left;white-space:normal}
+.slot button.slot-enchant.applied{color:var(--green)}
+.slot button.slot-enchant:hover,.slot button.slot-enchant:focus-visible{color:var(--gold);text-decoration:underline}
+#enchant-dialog{width:min(430px,calc(100vw - 2rem))}
+#enchant-dialog select{max-width:100%;width:100%}
+#enchant-item{color:var(--gold);overflow-wrap:anywhere;margin:0 0 .8rem}
+#enchant-description,#enchant-source,#enchant-proc-note{margin:.65rem 0;overflow-wrap:anywhere}
+#enchant-description:empty,#enchant-source:empty{display:none}
 .finder-catalog-info{display:grid;gap:4px;padding:10px 12px;border-top:1px solid var(--line);background:#1d2527;color:var(--muted);font-size:12px}
 .wish-button{color:var(--gold)}
 .itemrow .wish-button{display:inline-flex;align-items:center;gap:4px;margin:0 0 0 6px;padding:3px 6px;vertical-align:middle;line-height:1.2}
@@ -491,6 +499,18 @@ try {
  </div>
 </section>
 </main><footer class="bottom"><div class="notice"><strong>Early access catalog.</strong> World of Warcraft: Forever. Refresh imports high level gear from a Wowhead Forever data cache. Test, placeholder and unavailable items are excluded. Only supported acquisition routes can be equipped; research mode shows in-scope gear with unconfirmed sources or level requirements. Passive stats and supported set bonuses are scored. Weapon Raw stats and Trinket Raw stats independently limit ranking to weighted passive stats. Proc uptime and other set bonuses are not fully simulated.</div> Unofficial fan project. Catalog discovery review 14 December 2026. Source: Wowhead item tooltips for Forever and ForeverDB observations in game / auction listings. All game assets belong to their respective owners. <a href="https://www.wowhead.com/forever/" target="_blank" rel="noopener">Wowhead Forever</a> · <a href="https://foreverdb.net/" target="_blank" rel="noopener">ForeverDB</a>.</footer></div><dialog id="autofill-exclusions" class="autofill-exclusions" aria-labelledby="blacklist-title"><div class="dialog-head"><h2 id="blacklist-title">Blacklist</h2><button data-close>Close</button></div><p>Autofill skips these items for the current set.</p><p id="blacklist-empty">No items on the blacklist.</p><ul id="exclusions-list"></ul></dialog>
+<dialog id="enchant-dialog" aria-labelledby="enchant-title">
+ <div class="dialog-head"><h2 id="enchant-title">Enchant equipment</h2><button type="button" data-close>Close</button></div>
+ <form id="enchant-form">
+  <p id="enchant-item"></p>
+  <label for="enchant-choice">Enchantment</label>
+  <select id="enchant-choice"></select>
+  <p id="enchant-description" aria-live="polite"></p>
+  <p id="enchant-source" class="source"></p>
+  <p id="enchant-proc-note" class="source" hidden>Sim DPS includes supported enchant procs.</p>
+  <button type="submit" class="primary">Apply</button>
+ </form>
+</dialog>
 <dialog id="weight-preset-dialog" aria-labelledby="weight-dialog-title">
  <div class="dialog-head"><h2 id="weight-dialog-title">Stat weight preset</h2><button type="button" data-close>Close</button></div>
  <form id="weight-preset-form">
@@ -568,4 +588,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.50e38779b7ce.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.c2651de2b6c1.mjs"></script></body></html>

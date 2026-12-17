@@ -1,9 +1,10 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.50e38779b7ce.mjs";
-import {rogueProcDps} from "./rogue-procs.50e38779b7ce.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.50e38779b7ce.mjs";
-import {trinketGuides} from "./guide-data.50e38779b7ce.mjs";
-import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.50e38779b7ce.mjs";
-import {hunterPreset} from "./hunter-talents.50e38779b7ce.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.c2651de2b6c1.mjs";
+import {rogueProcDps} from "./rogue-procs.c2651de2b6c1.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.c2651de2b6c1.mjs";
+import {trinketGuides} from "./guide-data.c2651de2b6c1.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.c2651de2b6c1.mjs";
+import {hunterPreset} from "./hunter-talents.c2651de2b6c1.mjs";
+import {withEnchant} from "./enchants.c2651de2b6c1.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -509,7 +510,7 @@ export function defaults(profile=PROFILES["paladin-ret"]){
     raidsEnabled:false,raids:Object.keys(RAIDS),includeCraftedTierItems:null,avoidT05:false,avoidT05Bosses:false,avoidBoeWorldEpics:false,allowDarkmoonCards:false,craftedMode:"include",avoidRareDungeonEpics:false,types:[...TYPES],armor:[...profile.armor],
     front:profile.role==="tank",quality:2,requiredStat:"",weaponRawStats:false,trinketRawStats:false,customWeights:{},...(profile===PROFILES["rogue-daggers"]?{rogueMode:"ass"}:{}),...(supportsTwoHandMode(profile)?{twoHandMode:profile.twoHandDefault??true}:{}),...(profile.maelstromSpellHit?{maelstromRank:5}:{}),...(profile.hunterSpec==="mm"?{shotOrder:"arcane"}:{}),...(profile.hunterSpec?{hunterTalents:hunterPreset(profile.hunterSpec)}:{})};
 }
-export function resetGearFilters(settings){const p=PROFILES[settings.profile];return {...defaults(p),...(p.hunterSpec==="mm"?{shotOrder:settings.shotOrder??"arcane"}:{}),...(supportsTwoHandMode(p)?{twoHandMode:settings.twoHandMode}:{}),...(supportsDefenseCapMode(p)?{defenseCapMode:settings.defenseCapMode===true}:{}),...(settings.profile==="rogue-daggers"?{rogueMode:settings.rogueMode==="sub"?"sub":"ass"}:{}),profile:settings.profile,race:settings.race,excludeBlockFromAvoidance:settings.excludeBlockFromAvoidance===true,tankPreset:tankPreset(p,settings.tankPreset),customWeights:sanitizeWeightOverrides(rogueModeProfile(p,settings),settings.customWeights,settings.tankPreset,settings)};}
+export function resetGearFilters(settings){const p=PROFILES[settings.profile];return {...defaults(p),...(p.hunterSpec==="mm"?{shotOrder:settings.shotOrder??"arcane"}:{}),...(supportsTwoHandMode(p)?{twoHandMode:settings.twoHandMode}:{}),...(supportsDefenseCapMode(p)?{defenseCapMode:settings.defenseCapMode===true}:{}),...(settings.profile==="rogue-daggers"?{rogueMode:settings.rogueMode==="sub"?"sub":"ass"}:{}),...(settings.enchants?.length?{enchants:settings.enchants}:{}),profile:settings.profile,race:settings.race,excludeBlockFromAvoidance:settings.excludeBlockFromAvoidance===true,tankPreset:tankPreset(p,settings.tankPreset),customWeights:sanitizeWeightOverrides(rogueModeProfile(p,settings),settings.customWeights,settings.tankPreset,settings)};}
 export function meleeHitTarget(p,f,mainSkill=0){
  if(p.role==="healer")return 0;
  if(p.spellCaster)return hitModeCap(f,p);
@@ -938,6 +939,7 @@ export function score(p,f,items){
  return scoreEquipment(profileWithWeights(p,f),f,items.map(generalUseItem));
 }
 function scoreEquipment(p,f,items,itemValue=(item,weapon,slot)=>passiveItemValue(p,item,weapon,slot,f),readEffects){
+ if(f.enchants?.length)items=items.map((item,index)=>withEnchant(item,p,f.enchants[index]));
  const equipped=items.filter(Boolean),weapon=equipped.find(i=>["Two-Hand","Main Hand","One-Hand"].includes(i.slot))?.weapon||null,s={};
  for(const i of equipped)for(const [k,v] of Object.entries(i.stats))s[k]=(s[k]||0)+v;
  const rules=setRules(p,f,equipped,readEffects);
@@ -1231,15 +1233,23 @@ export function optimize(items,p,f,now=Date.now(),fixedItems=[],excludedIds=[]){
   const skill=skillSlots.has(slot);
   const key=slot+"|"+(slot===mainSlot||skill?weapon:"")+"|"+(trackOffhand&&slot===offSlot||skill&&p.dualWield?offWeapon:"");
   if(optionCache.has(key))return optionCache.get(key);
-  const fixedGroup=indicesBySlot.get(slot).map(j=>fixed[j]),count=fixedGroup.filter(i=>!i).length,
+  const indices=indicesBySlot.get(slot),enchantIds=indices.map(j=>f.enchants?.[j]);
+  const fixedGroup=indices.map(j=>fixed[j]),count=fixedGroup.filter(i=>!i).length,
    list=optionsBySlot.get(slot).filter(i=>(slot!==mainSlot||!weapon||i.weapon===weapon)&&(!trackOffhand||slot!==offSlot||i.weapon===offWeapon));
   if(weapon&&slot===mainSlot&&fixedGroup.some(i=>i&&i.weapon!==weapon))return null;
+  const differentEnchants=indices.length===2&&enchantIds[0]!==enchantIds[1];
+  const rate=(item,id)=>{
+   const rated=withEnchant(item,p,id),stats=rated.stats;
+   return {
+    h:Math.round(n(stats,"hit")*100),e:Math.round(n(stats,"exp")*100),d:n(stats,"def"),
+    m:p.dualWield?furyWeaponSkill(stats,weapon):0,o:p.dualWield?furyWeaponSkill(stats,offWeapon):0,
+    b:passiveItemValue(p,rated,weapon,slot,f)
+   };
+  };
   const byItem=new Map();
   for(const i of [...list,...fixedGroup.filter(Boolean)]){
    byItem.set(i,{
-    h:Math.round(n(i.stats,"hit")*100),e:Math.round(n(i.stats,"exp")*100),d:n(i.stats,"def"),
-    m:p.dualWield?furyWeaponSkill(i.stats,weapon):0,o:p.dualWield?furyWeaponSkill(i.stats,offWeapon):0,
-    b:passiveItemValue(p,i,weapon,slot,f),group:groupOf(i),cross:cross(i),
+    ...rate(i,enchantIds[0]),second:differentEnchants?rate(i,enchantIds[1]):null,group:groupOf(i),cross:cross(i),
     priority:p.name==="Retribution"?rankingTieRank(i,f):p.dualWield&&slot===mainSlot&&!rawStatsOnly(i,f)?i.speed||0:0,
     guide:rankingPreference(i,p,guideEnabled,f)
    });
@@ -1249,12 +1259,14 @@ export function optimize(items,p,f,now=Date.now(),fixedItems=[],excludedIds=[]){
    let k=0;const group=fixedGroup.map(i=>i||open[k++]||null);
    const chosen=group.filter(Boolean),allGroups=[],groups=[];
    let h=0,e=0,d=0,m=0,o=0,b=0,priority=0,guide=0;
-   for(const i of chosen){
+   for(const [index,i] of group.entries()){
+    if(!i)continue;
     const v=byItem.get(i);
     if(v.group&&allGroups.includes(v.group))return;
     if(v.group)allGroups.push(v.group);
     if(v.cross)groups.push(v.cross);
-    h+=v.h;e+=v.e;d+=v.d;m+=v.m;o+=v.o;b+=v.b;priority+=v.priority;guide+=v.guide;
+    const points=index===1&&v.second?v.second:v;
+    h+=points.h;e+=points.e;d+=points.d;m+=points.m;o+=points.o;b+=points.b;priority+=v.priority;guide+=v.guide;
    }
    if(slot==="Trinket")b+=trinketEffectValue(chosen,p,f);
    groups.sort();
@@ -1269,9 +1281,14 @@ export function optimize(items,p,f,now=Date.now(),fixedItems=[],excludedIds=[]){
   }
   const requireWeapon=slot===mainSlot&&weapon||trackOffhand&&slot===offSlot&&offWeapon;
   if(count===0||!requireWeapon)add(Array(count).fill(null));
+  const swap=count===2&&differentEnchants;
   if(count>0)for(let a=0;a<list.length;a++){
    add([list[a],...Array(count-1).fill(null)]);
-   if(count===2)for(let b=a;b<list.length;b++)if(!groupOf(list[a])||groupOf(list[a])!==groupOf(list[b]))add([list[a],list[b]]);
+   if(swap)add([null,list[a]]);
+   if(count===2)for(let b=a;b<list.length;b++)if(!groupOf(list[a])||groupOf(list[a])!==groupOf(list[b])){
+    add([list[a],list[b]]);
+    if(swap&&a!==b)add([list[b],list[a]]);
+   }
   }
   optionCache.set(key,opts);
   return opts;
@@ -1339,6 +1356,10 @@ const damagePerAp={"paladin-ret":.20076,"paladin-shock":.17297,"warrior-fury":.1
 export function referenceDamage(p,settings,items){
  const f={...settings,customWeights:{}};
  const rated=score(p,f,items);
+ const weaponDps=slot=>{
+  const index=p.slots.indexOf(slot);
+  return n(withEnchant(items[index],p,f.enchants?.[index])?.stats,"dps");
+ };
  const setDps=rated.effects.reduce((sum,e)=>sum+(e.dps??0),0);
  if(p.role==="healer")return 0;
  if(p.spellPowerDps)return (rated.score-rated.abilityEP)*p.spellPowerDps+setDps;
@@ -1353,7 +1374,7 @@ export function referenceDamage(p,settings,items){
   const main=items[p.slots.indexOf("Main Hand")];if(!main)return 0;
   const s=rated.stats,t=f.hunterTalents||{},ap=n(s,"ap")+n(s,"str")+n(s,"agi")*(1+.03*n(t,"lightningReflexes"))+n(s,"int")*.2*n(t,"carefulAim");
   const hit=1-Math.max(0,hitCap(p,f)-n(s,"hit"))/100;
-  return (n(main.stats,"dps")+ap/14)*hit*(1+(n(s,"crit")+n(s,"agi")/53+n(t,"lethalAttacks"))/100)*(1+n(s,"haste")/100)+setDps;
+  return (weaponDps("Main Hand")+ap/14)*hit*(1+(n(s,"crit")+n(s,"agi")/53+n(t,"lethalAttacks"))/100)*(1+n(s,"haste")/100)+setDps;
  }
  if(p.spellCaster){
   // Level 60 rank 10, with Elemental Alacrity and Elemental Fury.
@@ -1368,7 +1389,7 @@ export function referenceDamage(p,settings,items){
   const crit=n(s,"crit")+(p.races[f.race].baseAgility+n(s,"agi"))*(1+.03*n(t,"lightningReflexes"))/53+n(t,"lethalAttacks");
   const hit=1-Math.max(0,hitModeCap(f)-bonusHit(p,f)-n(s,"hit"))/100;
   const multiplier=(1+.01*n(t,"rangedWeaponSpecialization"))*(t.loneWolf?1.15:1+.01*n(t,"focusedFire"));
-  return (n(weapon.stats,"dps")+hunterRangedAP(p,f,s)/14)*hit*(1+crit/100*(1+.06*n(t,"mortalShots")))*(1+n(s,"haste")/100)*multiplier+setDps;
+  return (weaponDps("Ranged")+hunterRangedAP(p,f,s)/14)*hit*(1+crit/100*(1+.06*n(t,"mortalShots")))*(1+n(s,"haste")/100)*multiplier+setDps;
  }
  if(p.damageEstimate){
   const weapon=items[p.slots.indexOf(p.slots.includes("Two-Hand")?"Two-Hand":"Main Hand")];
@@ -1376,16 +1397,15 @@ export function referenceDamage(p,settings,items){
   const s=rated.stats,ap=n(s,"ap")+2*n(s,"str")+(p.apPerInt||0)*n(s,"int");
   const miss=Math.max(0,hitModeCap(f)-bonusHit(p,f)-n(s,"hit"));
   const dodge=Math.max(0,p.expertiseBehind-n(s,"exp")),parry=f.front?Math.max(0,p.expertiseFront-n(s,"exp")):0;
-  return (n(weapon.stats,"dps")+ap/14)*(1+(weapon.slot==="Two-Hand"?p.talent.damagePerPoint||0:0)*f.talent)
+  return (weaponDps(p.slots.includes("Two-Hand")?"Two-Hand":"Main Hand")+ap/14)*(1+(weapon.slot==="Two-Hand"?p.talent.damagePerPoint||0:0)*f.talent)
    *(1+n(s,"haste")/100)*(1+(n(s,"crit")+n(s,"agi")*.05-miss-dodge-parry)/100)+setDps;
  }
  const setProcs=setRules(p,f,items.filter(Boolean)).filter(rule=>rule.procDps&&hasSetMembers(items.filter(Boolean),rule)).reduce((sum,rule)=>sum+rule.procDps,0);
  if(p.role==="tank"){
   const s=rated.stats;
-  const weapon=items[p.slots.indexOf("Main Hand")];
   return n(s,"ap")*.10049+(n(s,"sp")+(p.className==="Paladin"?n(s,"holyPower"):0))*.26719+n(s,"str")*.22016+n(s,"agi")*.13749+n(s,"int")*.01099
    +n(s,"crit")*3.607+n(s,"haste")*2.915+Math.min(n(s,"hit"),hitCap(p,f))*2.256
-   +Math.min(n(s,"exp"),expCap(p,f))*5.155+n(weapon?.stats||{},"dps")*1.34578+setProcs;
+   +Math.min(n(s,"exp"),expCap(p,f))*5.155+weaponDps("Main Hand")*1.34578+setProcs;
  }
  const procDps=setProcs+items.reduce((sum,item,j)=>sum+(item?rogueProcDps(p,item,p.slots[j],f):0),0);
  const special=rated.effects.reduce((sum,e)=>sum+setProcValue(p,e),0);

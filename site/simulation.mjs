@@ -1,12 +1,12 @@
-import {wowSimsItems} from "./sets.50e38779b7ce.mjs";
-import {wowSimsRelease} from "./simulation-release.50e38779b7ce.mjs";
-import {simulationResultCache} from "./simulation-cache.50e38779b7ce.mjs";
-import {applySimConfig,simItemAvailable} from "./simulation-config.50e38779b7ce.mjs";
-import {collectSimDetails} from "./simulation-details.50e38779b7ce.mjs";
+import {wowSimsItems} from "./sets.c2651de2b6c1.mjs";
+import {wowSimsRelease} from "./simulation-release.c2651de2b6c1.mjs";
+import {simulationResultCache} from "./simulation-cache.c2651de2b6c1.mjs";
+import {applySimConfig,simItemAvailable} from "./simulation-config.c2651de2b6c1.mjs";
+import {collectSimDetails} from "./simulation-details.c2651de2b6c1.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationTargetErrorPct=0.1;
-export const simulationCacheBuild="1df7499a18810a8c3db1c4d659f48683f54dafae64067fbb84be85f72477a5b6";
+export const simulationCacheBuild="5cbabd21c01f6b839c2c97a560c70cc07e27dd784e5b11bde0b3af1f4126603a";
 const simulationMaxIterations=100_000;
 const precisionMetrics={tank:"PrecisionMetricTps",healer:"PrecisionMetricHps"};
 const partyBuffItems={darkspear:[12802]};
@@ -71,7 +71,7 @@ export function simulationInput(settings,profile,picks,pendingIds,custom,allowEm
  }
  return {
   preset:simPresetId(settings),role:profile.role,race:races[settings.race],front:settings.front,custom,
-  items:wowSimsItems(profile,picks,pendingIds,allowEmpty),
+  items:wowSimsItems(profile,picks,pendingIds,allowEmpty,settings.enchants),
   names:Object.fromEntries(picks.filter(Boolean).map(item=>[item.baseItemId??item.id,item.name]))
  };
 }
@@ -106,6 +106,11 @@ export function simulationRequest(input,presets,database,iterations){
  const suffixIds=new Set(input.items.map(item=>item.randomSuffix).filter(Boolean));
  const randomSuffixes=database.randomSuffixes.filter(suffix=>suffixIds.has(suffix.id));
  if(randomSuffixes.length!==suffixIds.size)throw new Error("This WoWSims build is missing an equipped item's random suffix.");
+ const enchantIds=new Set(input.items.map(item=>item.enchant).filter(Boolean));
+ const enchants=enchantIds.size?(database.enchants??[]).filter(enchant=>enchantIds.has(enchant.effectId)):[];
+ if(new Set(enchants.map(enchant=>enchant.effectId)).size!==enchantIds.size){
+  throw new Error("This WoWSims build is missing an equipped enchant.");
+ }
 
  const party=raid.parties[0],player=party.players[0];
  const carriedItems=new Set(itemIds);
@@ -115,7 +120,7 @@ export function simulationRequest(input,presets,database,iterations){
   }
  }
  player.database={
-  items:[...carriedItems].map(id=>itemsById.get(id)),randomSuffixes,
+  items:[...carriedItems].map(id=>itemsById.get(id)),randomSuffixes,enchants,
   itemEffectRandPropPoints:database.itemEffectRandPropPoints,
   consumables:database.consumables,spellEffects:database.spellEffects
  };
@@ -152,7 +157,7 @@ export function simulationSummary(result,request,role){
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.50e38779b7ce.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.c2651de2b6c1.mjs",import.meta.url);
 let activeCacheBuild=simulationCacheBuild;
 const resultCache=new Map();
 const diskResults=simulationResultCache();

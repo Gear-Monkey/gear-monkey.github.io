@@ -1,3 +1,5 @@
+import {selectedEnchant} from "./enchants.c2651de2b6c1.mjs";
+
 export function readSharedBuild(hash) {
   if (!hash || hash.length > 250000) return null;
   try {
@@ -193,7 +195,7 @@ const drakeclawSuffixIds=Object.freeze({
 });
 const wowSimsSlots=["Head","Neck","Shoulder","Back","Chest","Wrist","Hands","Waist","Legs","Feet","Finger","Finger","Trinket","Trinket","Main Hand","Off Hand","Ranged"];
 const wowSimsApiVersion=4;
-export function wowSimsItems(profile,picks,pendingIds=null,allowEmpty=false){
+export function wowSimsItems(profile,picks,pendingIds=null,allowEmpty=false,enchants=[]){
  const items=wowSimsSlots.map((slot,index)=>{
   const occurrence=wowSimsSlots.slice(0,index).filter(s=>s===slot).length;
   const candidates=profile.slots.flatMap((s,j)=>(s===slot||slot==="Ranged"&&s==="Relic"||slot==="Main Hand"&&s==="Two-Hand")?[j]:[]);
@@ -203,6 +205,8 @@ export function wowSimsItems(profile,picks,pendingIds=null,allowEmpty=false){
   const id=item.baseItemId??item.id;
   if(!Number.isSafeInteger(id)||id<=0||id>2147483647)throw new Error("No valid WoWSims item ID for "+item.name+".");
   const spec={id};
+  const enchant=selectedEnchant(item,profile,enchants[j]);
+  if(enchant)spec.enchant=enchant.effectId;
   if(item.randomAffix||item.baseItemId){
    const suffix=id===10795?drakeclawSuffixIds[item.randomAffix]:undefined;
    if(!suffix)throw new Error("No verified WoWSims random suffix ID for "+item.name+".");
@@ -213,8 +217,8 @@ export function wowSimsItems(profile,picks,pendingIds=null,allowEmpty=false){
  if(!allowEmpty&&!items.some(i=>i.id))throw new Error("Equip at least one item to use WoWSims.");
  return items;
 }
-export function wowSimsExport(profile,picks,pendingIds=null){
- return JSON.stringify({apiVersion:wowSimsApiVersion,player:{equipment:{items:wowSimsItems(profile,picks,pendingIds)}}},null,2);
+export function wowSimsExport(profile,picks,pendingIds=null,enchants=[]){
+ return JSON.stringify({apiVersion:wowSimsApiVersion,player:{equipment:{items:wowSimsItems(profile,picks,pendingIds,false,enchants)}}},null,2);
 }
 
 // WoWSims groups several planner specs on the same simulator page.
@@ -245,13 +249,14 @@ const messageField=(field,bytes)=>[...varint((field<<3)|2),...varint(bytes.lengt
 
 // The WoWSims link wraps IndividualSimSettings in zlib deflate and standard base64.
 // See proto/ui.proto, proto/api.proto, proto/common.proto and ui/sim/state/sim_links.ts.
-export function wowSimsLink(profileId,profile,picks,pendingIds=null){
+export function wowSimsLink(profileId,profile,picks,pendingIds=null,enchants=[]){
  const page=wowSimsPages[profileId],classId=wowSimsClasses[profile.className];
  if(!page||!classId)throw new Error("WoWSims has no simulator page for this spec.");
- const items=wowSimsItems(profile,picks,pendingIds);
- const equipment=items.flatMap(({id,randomSuffix})=>messageField(1,[
+ const items=wowSimsItems(profile,picks,pendingIds,false,enchants);
+ const equipment=items.flatMap(({id,randomSuffix,enchant})=>messageField(1,[
   ...(id?intField(1,id):[]),
-  ...(randomSuffix?intField(2,randomSuffix):[])
+  ...(randomSuffix?intField(2,randomSuffix):[]),
+  ...(enchant?intField(3,enchant):[])
  ]));
  const player=[...intField(54,wowSimsApiVersion),...intField(2,classId),...messageField(3,equipment)];
  const settings=Uint8Array.from([...intField(15,wowSimsApiVersion),...messageField(3,player)]);
