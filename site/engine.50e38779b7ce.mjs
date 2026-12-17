@@ -1,9 +1,9 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.ed4771dad594.mjs";
-import {rogueProcDps} from "./rogue-procs.ed4771dad594.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.ed4771dad594.mjs";
-import {trinketGuides} from "./guide-data.ed4771dad594.mjs";
-import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.ed4771dad594.mjs";
-import {hunterPreset} from "./hunter-talents.ed4771dad594.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.50e38779b7ce.mjs";
+import {rogueProcDps} from "./rogue-procs.50e38779b7ce.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.50e38779b7ce.mjs";
+import {trinketGuides} from "./guide-data.50e38779b7ce.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.50e38779b7ce.mjs";
+import {hunterPreset} from "./hunter-talents.50e38779b7ce.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -469,7 +469,8 @@ export function savedSourceFilters(saved){
   types.includes("Crafted")?"include":"avoidAll";
  const includeCraftedTierItems=typeof saved.includeCraftedTierItems==="boolean"?saved.includeCraftedTierItems:
   saved.includeRaidCrafts===false?false:null;
- return {types:types.includes("Crafted")?types:[...types,"Crafted"],craftedMode,includeCraftedTierItems,avoidRareDungeonEpics:saved.avoidRareDungeonEpics===true};
+ return {types:types.includes("Crafted")?types:[...types,"Crafted"],craftedMode,includeCraftedTierItems,avoidRareDungeonEpics:saved.avoidRareDungeonEpics===true,
+  allowDarkmoonCards:saved.allowDarkmoonCards===true};
 }
 export function includesCraftedTierItems(f){
  // Until the user chooses, crafted Tier follows the raid switch as it did in older builds.
@@ -505,7 +506,7 @@ export function allowsWeaponMode(i,p,f){
 }
 export function defaults(profile=PROFILES["paladin-ret"]){
   return {profile:Object.keys(PROFILES).find(id=>PROFILES[id]===profile)||"paladin-ret",race:Object.keys(profile.races)[0],talent:profile.defaultTalent??profile.talent.max,extraHit:0,rank:8,rep:3,hitMode:"raid",tankPreset:tankPreset(profile),bonusDefense:profile.defaultBonusDefense??0,excludeBlockFromAvoidance:false,...(supportsDefenseCapMode(profile)?{defenseCapMode:false}:{}),
-    raidsEnabled:false,raids:Object.keys(RAIDS),includeCraftedTierItems:null,avoidT05:false,avoidT05Bosses:false,avoidBoeWorldEpics:false,craftedMode:"include",avoidRareDungeonEpics:false,types:[...TYPES],armor:[...profile.armor],
+    raidsEnabled:false,raids:Object.keys(RAIDS),includeCraftedTierItems:null,avoidT05:false,avoidT05Bosses:false,avoidBoeWorldEpics:false,allowDarkmoonCards:false,craftedMode:"include",avoidRareDungeonEpics:false,types:[...TYPES],armor:[...profile.armor],
     front:profile.role==="tank",quality:2,requiredStat:"",weaponRawStats:false,trinketRawStats:false,customWeights:{},...(profile===PROFILES["rogue-daggers"]?{rogueMode:"ass"}:{}),...(supportsTwoHandMode(profile)?{twoHandMode:profile.twoHandDefault??true}:{}),...(profile.maelstromSpellHit?{maelstromRank:5}:{}),...(profile.hunterSpec==="mm"?{shotOrder:"arcane"}:{}),...(profile.hunterSpec?{hunterTalents:hunterPreset(profile.hunterSpec)}:{})};
 }
 export function resetGearFilters(settings){const p=PROFILES[settings.profile];return {...defaults(p),...(p.hunterSpec==="mm"?{shotOrder:settings.shotOrder??"arcane"}:{}),...(supportsTwoHandMode(p)?{twoHandMode:settings.twoHandMode}:{}),...(supportsDefenseCapMode(p)?{defenseCapMode:settings.defenseCapMode===true}:{}),...(settings.profile==="rogue-daggers"?{rogueMode:settings.rogueMode==="sub"?"sub":"ass"}:{}),profile:settings.profile,race:settings.race,excludeBlockFromAvoidance:settings.excludeBlockFromAvoidance===true,tankPreset:tankPreset(p,settings.tankPreset),customWeights:sanitizeWeightOverrides(rogueModeProfile(p,settings),settings.customWeights,settings.tankPreset,settings)};}
@@ -528,12 +529,19 @@ const t05BossName=/Theldren|Lord Valthalak|Mor Grayhoof|Isalien|Kormok|Jarien|So
 const questReward=item=>item.tier05===true||/^Beads of Ogre (?:Might|Mojo)$/i.test(item.name||"");
 const boeEpic=item=>item.quality===4&&/\bBinds when equipped\b/i.test(item.tooltip||"");
 const worldLabel=/\bworld drops?\b|\brare elites?\b/i;
+export function worldEpicExcluded(item,f,route){
+ if(!f.avoidBoeWorldEpics)return false;
+ // Older catalogs classified Darkmoon Cards only as quest rewards.
+ if(isDarkmoonCard(item))return f.allowDarkmoonCards!==true;
+ if(route)return route.boeWorldEpic??(boeEpic(item)&&route.type==="Drop"&&worldLabel.test(route.label||""));
+ const types=item.sourceTypes||[],labels=item.sourceLabels||[];
+ return boeEpic(item)&&types.includes("Drop")&&(labels.some(s=>worldLabel.test(s))||types.every(t=>t==="Drop"||t==="Other"));
+}
 function excludedAcquisitionRoute(item,r,f){
   if(f.avoidRareDungeonEpics&&rareDungeonEpic(item,r,item.routes))return true;
   const quest=r.tier05QuestReward??(questReward(item)||((r.type==="Quest"||r.type==="Vendor")&&t05QuestName.test(r.label||"")));
   const boss=r.tier05Boss??((r.type==="Dungeon"||r.type==="Drop")&&(item.tier05Required===true||t05BossName.test(r.label||"")));
-  const world=r.boeWorldEpic??(boeEpic(item)&&r.type==="Drop"&&worldLabel.test(r.label||""));
-  return !!(f.avoidT05&&quest||f.avoidT05Bosses&&boss||f.avoidBoeWorldEpics&&world);
+  return !!(f.avoidT05&&quest||f.avoidT05Bosses&&boss||worldEpicExcluded(item,f,r));
 }
 function excludedAcquisitionItem(item,f){
   if(excludedCraftedItem(item,f))return true;
@@ -544,8 +552,7 @@ function excludedAcquisitionItem(item,f){
    const routes=types.map((type,j)=>({type,label:labels[j]}));
    if(routes.every(r=>rareDungeonEpic(item,r,routes)))return true;
   }
-  const world=boeEpic(item)&&types.includes("Drop")&&(labels.some(s=>worldLabel.test(s))||types.every(t=>t==="Drop"||t==="Other"));
-  return !!(f.avoidT05&&questReward(item)||f.avoidT05Bosses&&item.tier05Required||f.avoidBoeWorldEpics&&world);
+  return !!(f.avoidT05&&questReward(item)||f.avoidT05Bosses&&item.tier05Required||worldEpicExcluded(item,f));
 }
 function hasRequiredStat(stats,key){
  if(!key)return true;

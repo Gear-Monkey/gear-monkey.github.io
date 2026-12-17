@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.ed4771dad594.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.50e38779b7ce.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){
@@ -88,7 +88,6 @@ addGuide(["Heart of Wyrmthalak"],"Dungeon","Blackrock Spire · Overlord Wyrmthal
 addGuide(["Gordok's Gauntlets"],"Quest","Unfinished Gordok Business · Dire Maul",{questVerified:true});
 addGuide(["Omokk's Girth Restrainer"],"Quest","Warlord's Command / Maxwell's Mission",{questVerified:true,splitQuest:true});
 addGuide(["Amulet of the Darkmoon"],"Quest","1200 Tickets - Amulet of the Darkmoon",{questVerified:true});
-addGuide(["Darkmoon Card: Maelstrom"],"Quest","Elementals Deck · Darkmoon Faire",{questVerified:true});
 addGuide(["Soulforge Bracers"],"Quest","An Earnest Proposition",{questVerified:true,classNames:["Paladin"]});
 addGuide(["Soulforge Belt","Soulforge Gauntlets"],"Quest","Just Compensation",{questVerified:true,classNames:["Paladin"]});
 addGuide(["Soulforge Legplates","Soulforge Spaulders","Soulforge Warboots","Soulforge Boots"],"Quest","Anthion's Parting Words",{questVerified:true,classNames:["Paladin"]});
@@ -208,6 +207,10 @@ const supplementalStats=[
  ["feralAP",/Feral Attack Power|attack power by\s+[\d.]+\s+in (?:Cat|Bear|Dire Bear)/i],
  ["armorPen",/Armor Penetration|ignore.*armor/i]
 ];
+export function isDarkmoonCard(item){
+ return item.slot==="Trinket"&&item.quality===4&&/^Darkmoon Card:/i.test(item.name);
+}
+
 export function generalUseItem(item){
  item=skaldrenoxGatedItem(raidGatedItem(item));
  const tooltip=item?.tooltip;
@@ -562,7 +565,7 @@ export function normalizeAll(raw,registry=null,audit=null){
    const namedOtherBoss=drop&&r.label.includes(" · ")&&!summonRX.test(r.label)&&!/Tier 0\.5 summon/i.test(r.label);
    const tier05Boss=r.tier05Boss===true||drop&&(summonRX.test(r.label)||/Tier 0\.5 summon/i.test(r.label)||i.tier05Required&&!namedOtherBoss);
    const tier05QuestReward=i.tier05||((r.type==="Quest"||r.type==="Vendor")&&tierQuestRX.test(r.label));
-   const boeWorldEpic=r.boeWorldEpic===true||i.quality===4&&/\bBinds when equipped\b/i.test(i.tooltip)&&r.type==="Drop"&&/\b(?:world drops?|rare elites?)\b/i.test(r.label);
+   const boeWorldEpic=r.boeWorldEpic===true||isDarkmoonCard(i)||i.quality===4&&/\bBinds when equipped\b/i.test(i.tooltip)&&r.type==="Drop"&&/\b(?:world drops?|rare elites?)\b/i.test(r.label);
    return {...r,tier05Boss,tier05QuestReward,boeWorldEpic};
   });
   i.routes=i.routes.filter((r,k,a)=>a.findIndex(z=>z.type===r.type&&z.label===r.label&&z.faction===r.faction&&String(z.classNames||[])===String(r.classNames||[]))===k);
