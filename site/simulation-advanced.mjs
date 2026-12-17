@@ -1,8 +1,10 @@
-import {createNode as node} from "./ui.3d32ea387b6e.mjs";
-import {simulationVersion} from "./simulation.3d32ea387b6e.mjs";
-import {applySimConfig,checkSimRotation,defaultSimConfig,simConsumeFields,simConsumeOptions,simDurationLimit,
- simEnemyTypes,simTalentIssue,simTalentString,simTargetLimit,talentPoints} from "./simulation-config.3d32ea387b6e.mjs";
-import {simTimeline} from "./simulation-details.3d32ea387b6e.mjs";
+import {createNode as node} from "./ui.a1756bc911b0.mjs";
+import {simulationCacheBuild,simulationVersion} from "./simulation.a1756bc911b0.mjs";
+import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.a1756bc911b0.mjs";
+import {simulationTalentEditor} from "./simulation-talent-editor.a1756bc911b0.mjs";
+import {simulationConsumablesEditor} from "./simulation-consumables-editor.a1756bc911b0.mjs";
+import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.a1756bc911b0.mjs";
+import {simTimeline} from "./simulation-details.a1756bc911b0.mjs";
 
 const tabs=["Encounter","Talents","Consumables","Rotation","Detailed results"];
 const resultsTabs=["Damage","Buffs","Debuffs","Casts","Resources","Timeline","Log"];
@@ -13,7 +15,9 @@ const fmt=value=>number.format(value);
 let dataPromise;
 function simEditorData(){
  const load=async file=>{
-  const response=await fetch(new URL("./assets/wowsims/"+file,import.meta.url));
+  const url=new URL("./assets/wowsims/"+file,import.meta.url);
+  url.searchParams.set("build",simulationCacheBuild??simulationVersion);
+  const response=await fetch(url);
   if(!response.ok)throw new Error("Could not load simulator settings (HTTP "+response.status+").");
   return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
  };
@@ -46,6 +50,7 @@ export function createSimAdvanced(dialog,api){
  const sheet=$("sim-advanced-sheet"),bar=$("sim-advanced-tabs"),status=$("sim-advanced-status");
  const presetList=$("sim-preset-list"),presetName=$("sim-preset-name"),actions=$("sim-advanced-actions");
  let context,metadata,preset,defaults,draft,rotationText,trees=[],tab=0,resultTab=0,trace=null,traceTask=null;
+ let classBook=[],spellbook=null;
  const showStatus=(text="",error=false)=>{status.textContent=text;status.classList.toggle("error",error);};
  const cancelTrace=()=>{traceTask?.controller.abort();traceTask=null;};
  const button=(text,onClick,props={})=>node("button",{type:"button",text,onClick,...props});
@@ -73,6 +78,8 @@ export function createSimAdvanced(dialog,api){
   if(issue&&draft.talents!==defaults.talents)throw new Error(issue);
   let rotation;
   try{rotation=JSON.parse(rotationText);}catch{throw new Error("Fix the rotation JSON before saving.");}
+  const aplIssue=rotationSchemaIssue(metadata.apl,rotation);
+  if(aplIssue)throw new Error(aplIssue);
   const options={...draft,rotation:checkSimRotation(rotation)};
   const {raid,encounter}=structuredClone(preset);
   applySimConfig(raid,encounter,options);
@@ -116,85 +123,26 @@ export function createSimAdvanced(dialog,api){
   ])];
  }
  function renderTalents(){
-  const points=talentPoints(trees,draft.talents);
-  const spent=node("p",{class:"sim-adv-help",text:points.flat().reduce((sum,value)=>sum+value,0)+" / 51 points"});
-  const update=()=>{const issue=simTalentIssue(trees,draft.talents);showStatus(issue,!!issue);};
-  const code=node("input",{id:"sim-talent-string",type:"text",maxlength:122,spellcheck:false,value:draft.talents,onChange:event=>{
-   const value=event.target.value.trim(),issue=simTalentIssue(trees,value);
-   draft.talents=value;
-   if(issue){showStatus(issue,true);return;}
-   showStatus();render();
-  }});
-  const panels=trees.map((tree,i)=>{
-   const rows=tree.talents.map((talent,j)=>{
-    const id="sim-talent-"+i+"-"+j;
-    const choices=Array.from({length:talent.max+1},(_,rank)=>[rank,rank+" / "+talent.max]);
-    return node("div",{class:"sim-adv-talent-row"},[node("label",{for:id,text:talent.name}),
-     selectInput(id,points[i][j],choices,value=>{
-      points[i][j]=Number(value);draft.talents=simTalentString(points);code.value=draft.talents;
-      spent.textContent=points.flat().reduce((sum,value)=>sum+value,0)+" / 51 points";
-      update();
-     })]);
-   });
-   return node("details",{},[node("summary",{text:tree.name}),...rows]);
-  });
-  panels.find((_,i)=>points[i].some(Boolean))?.setAttribute("open","");
-  return [field("sim-talent-string","WoWSims talent string",code),spent,...panels];
+  return simulationTalentEditor({trees,spells:metadata.spellIcons,value:draft.talents,
+   change:value=>{draft.talents=value;},status:showStatus});
  }
  function renderConsumables(){
-  const single=[],swaps=[],multiple=[];
-  for(const spec of simConsumeFields){
-   const [key,label,,,multi]=spec,id="sim-consume-"+key;
-   const choices=simConsumeOptions(metadata.consumables,spec,classIds[context.className]).filter(item=>(item.lvl??0)<=60)
-    .sort((a,b)=>a.name.localeCompare(b.name));
-   if(multi){
-    const selected=new Set(draft.consumables[key]??[]);
-    multiple.push(node("details",{},[node("summary",{text:label}),node("div",{class:"sim-adv-checks"},choices.map(item=>node("label",{},[
-     node("input",{type:"checkbox",checked:selected.has(item.id)?"":null,onChange:event=>{
-      if(event.target.checked)selected.add(item.id);else selected.delete(item.id);
-      draft.consumables[key]=[...selected];
-     }}),document.createTextNode(item.name)
-    ])))]));
-   }else{
-    const value=draft.consumables[key]??0;
-    const options=[[0,"None"],...choices.map(item=>[item.id,item.name])];
-    if(value&&!choices.some(item=>item.id===value))options.push([value,metadata.items[value]??"Item #"+value]);
-    const fields=key.startsWith("swap")?swaps:single;
-    fields.push(field(id,label,selectInput(id,value,options,choice=>{draft.consumables[key]=Number(choice);})));
-   }
-  }
-  return [node("div",{class:"sim-adv-grid"},single),node("details",{},[node("summary",{text:"Item-swap consumables"}),
-   node("div",{class:"sim-adv-grid"},swaps)]),...multiple];
- }
- function currentRotation(){
-  try{return checkSimRotation(JSON.parse(rotationText));}catch{showStatus("Fix the rotation JSON before editing its action list.",true);return null;}
- }
- function updateRotation(change){
-  const rotation=currentRotation();
-  if(!rotation)return;
-  change(rotation);rotationText=JSON.stringify(rotation,null,2);showStatus();render();
+  return simulationConsumablesEditor({metadata,player:preset.raid.parties[0].players[0],classId:classIds[context.className],
+   race:context.race,value:draft.consumables,equipment:context.equipment});
  }
  function renderRotation(){
-  let priority=[];
-  try{priority=JSON.parse(rotationText)?.priorityList??[];}catch{}
-  const list=node("ol",{class:"sim-adv-priority"},Array.isArray(priority)?priority.map((entry,i)=>{
-   const action=entry?.action,group=action?.groupReference?.groupName;
-   const name=group||labelAction(action?.castSpell?.spellId??action?.channelSpell?.spellId??action?.multidot?.spellId);
-   const text=name!=="Unknown action"?name:pretty(Object.keys(action??{}).find(key=>key!=="condition"))||"Action";
-   const move=delta=>updateRotation(rotation=>{const order=rotation.priorityList;const [row]=order.splice(i,1);order.splice(i+delta,0,row);});
-   return node("li",{},[node("span",{text}),button(entry?.hide?"Enable":"Disable",()=>updateRotation(rotation=>{rotation.priorityList[i].hide=!entry.hide;}),{"aria-label":(entry?.hide?"Enable ":"Disable ")+text}),
-    button("↑",()=>move(-1),{"aria-label":"Move "+text+" up",disabled:i===0?"":null}),
-    button("↓",()=>move(1),{"aria-label":"Move "+text+" down",disabled:i===priority.length-1?"":null})]);
-  }):[]);
-  const spell=node("input",{id:"sim-rotation-spell",type:"number",min:1,step:1});
-  const add=button("Add cast",()=>{
-   if(!Number.isSafeInteger(spell.valueAsNumber)||spell.valueAsNumber<1){showStatus("Enter a numeric spell ID.",true);return;}
-   updateRotation(rotation=>{rotation.type="TypeAPL";(rotation.priorityList??=[]).push({action:{castSpell:{spellId:{spellId:spell.valueAsNumber}}}});});
-  });
-  const json=node("textarea",{id:"sim-rotation-json",class:"sim-adv-rotation",spellcheck:false,onInput:event=>{rotationText=event.target.value;}});
-  json.value=rotationText;
-  return [list,node("div",{class:"sim-adv-actions"},[field("sim-rotation-spell","Spell ID",spell),add]),
-   field("sim-rotation-json","WoWSims rotation JSON",json),node("p",{class:"sim-adv-help",text:"Edit conditions, prepull actions, groups, and variables in the rotation JSON."})];
+  const options={...draft,rotation:defaults.rotation};
+  const key=JSON.stringify(options);
+  const loadBook=()=>{
+   if(spellbook?.key!==key){
+    spellbook?.controller.abort();
+    const controller=new AbortController();
+    spellbook={key,controller,promise:Promise.resolve().then(()=>api.spellbook(options,controller.signal))};
+   }
+   return spellbook.promise;
+  };
+  return simulationRotationEditor({metadata,getText:()=>rotationText,setText:text=>{rotationText=text;},status:showStatus,
+   book:classBook,loadBook,describe:labelAction,iconFor:id=>id?.spellId?metadata.spellIcons[id.spellId]:metadata.itemIcons[id?.itemId]});
  }
 
  function resultContent(result){
@@ -305,7 +253,7 @@ export function createSimAdvanced(dialog,api){
   event.preventDefault();
   saveDraft();
  });
- dialog.addEventListener("close",cancelTrace);
+ dialog.addEventListener("close",()=>{cancelTrace();spellbook?.controller.abort();spellbook=null;});
  return {
   async open(initialTab=0){
    context=api.current();
@@ -319,6 +267,8 @@ export function createSimAdvanced(dialog,api){
     preset=presets[session.spec];metadata=info;trees=info.talents[session.className];
     if(!preset||!trees)throw new Error("No simulator settings are available for this spec.");
     defaults=defaultSimConfig(preset);setDraft(session.options);
+    classBook=rotationBook(Object.entries(presets).filter(([spec])=>spec.startsWith(session.className+"-"))
+     .map(([,value])=>value.raid.parties[0].players[0].rotation));
     const selected=api.presets(session.spec).find(entry=>JSON.stringify(entry.options)===JSON.stringify(draft));
     updatePresetList(selected?"preset:"+selected.name:session.options?"":"default");
     if(selected)presetName.value=selected.name;

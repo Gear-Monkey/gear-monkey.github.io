@@ -1,12 +1,12 @@
-import {wowSimsItems} from "./sets.3d32ea387b6e.mjs";
-import {wowSimsRelease} from "./simulation-release.3d32ea387b6e.mjs";
-import {simulationResultCache} from "./simulation-cache.3d32ea387b6e.mjs";
-import {applySimConfig} from "./simulation-config.3d32ea387b6e.mjs";
-import {collectSimDetails} from "./simulation-details.3d32ea387b6e.mjs";
+import {wowSimsItems} from "./sets.a1756bc911b0.mjs";
+import {wowSimsRelease} from "./simulation-release.a1756bc911b0.mjs";
+import {simulationResultCache} from "./simulation-cache.a1756bc911b0.mjs";
+import {applySimConfig} from "./simulation-config.a1756bc911b0.mjs";
+import {collectSimDetails} from "./simulation-details.a1756bc911b0.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationTargetErrorPct=0.1;
-export const simulationCacheBuild="0333b3c1286c115303befadb006bd7e2330a1c0f86b759bd18ebcaefdcdce4fd";
+export const simulationCacheBuild="ddac9ee921aaa9a6417307b62446bba2a55176244c470e03a7b792cb5406ef72";
 const simulationMaxIterations=100_000;
 const precisionMetrics={tank:"PrecisionMetricTps",healer:"PrecisionMetricHps"};
 const races={
@@ -19,13 +19,13 @@ export function simPresetId(settings){
  return settings.profile==="rogue-daggers"&&settings.rogueMode==="sub"?"rogue-sub":settings.profile;
 }
 
-export function simulationInput(settings,profile,picks,pendingIds,custom){
+export function simulationInput(settings,profile,picks,pendingIds,custom,allowEmpty=false){
  if(settings.profile==="druid-resto"){
   throw new Error("WoWSims has a gear planner for Restoration Druid. Its healing simulator is unavailable.");
  }
  return {
   preset:simPresetId(settings),role:profile.role,race:races[settings.race],custom,
-  items:wowSimsItems(profile,picks,pendingIds),
+  items:wowSimsItems(profile,picks,pendingIds,allowEmpty),
   names:Object.fromEntries(picks.filter(Boolean).map(item=>[item.baseItemId??item.id,item.name]))
  };
 }
@@ -87,7 +87,7 @@ export function simulationSummary(result,request,role){
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.3d32ea387b6e.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.a1756bc911b0.mjs",import.meta.url);
 let activeCacheBuild=simulationCacheBuild;
 const resultCache=new Map();
 const diskResults=simulationResultCache();
@@ -99,12 +99,17 @@ function currentWorkerUrl(){
 }
 
 export async function runSimulationTrace(input,signal,expected){
- const traceInput={...input,trace:true,expected:{version:expected.version,cacheBuild:expected.cacheBuild}};
- try{return await runWorker(workerUrl,traceInput,signal,()=>{});}
+ return runSimulatorTool({...input,trace:true,expected:{version:expected.version,cacheBuild:expected.cacheBuild}},signal);
+}
+
+export function runSimulationSpellbook(input,signal){return runSimulatorTool({...input,spellbook:true},signal);}
+
+async function runSimulatorTool(input,signal){
+ try{return await runWorker(workerUrl,input,signal,()=>{});}
  catch(error){
   if(!(error instanceof SimulationStartupError))throw error;
   signal.throwIfAborted();
-  return runWorker(currentWorkerUrl(),traceInput,signal,()=>{});
+  return runWorker(currentWorkerUrl(),input,signal,()=>{});
  }
 }
 

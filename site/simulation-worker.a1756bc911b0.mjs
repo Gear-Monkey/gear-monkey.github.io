@@ -1,5 +1,5 @@
-import {simulationCacheBuild,simulationRequest,simulationSummary,simulationVersion} from "./simulation.3d32ea387b6e.mjs";
-import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.3d32ea387b6e.mjs";
+import {simulationCacheBuild,simulationRequest,simulationSummary,simulationVersion} from "./simulation.a1756bc911b0.mjs";
+import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.a1756bc911b0.mjs";
 
 const workerUrl=new URL(import.meta.url);
 const retry=workerUrl.searchParams.get("retry");
@@ -66,9 +66,29 @@ async function simulateSet({data:input}){
    asset("sim-data").then(response=>response.json())
   ]);
   startup=false;
-  const request=simulationRequest(input,presets,database,input.trace?1:undefined);
+  const request=simulationRequest(input,presets,database,input.trace||input.spellbook?1:undefined);
   startup=true;
   const module=await WebAssembly.compile(await (await asset("engine")).arrayBuffer());
+  if(input.spellbook){
+   await startEngine(module);
+   startup=false;
+   self.postMessage({running:true});
+   const log=console.log;
+   let raw;
+   // The JSON bridge logs the whole player database during ComputeStats.
+   console.log=(...args)=>{if(!String(args[0]).includes("Compute stats request:"))log(...args);};
+   try{raw=globalThis.computeStatsJson(JSON.stringify({raid:request.raid,encounter:request.encounter,skipRotation:true}));}
+   finally{console.log=log;}
+   const stats=raw?JSON.parse(raw):null;
+   const info=stats?.raidStats?.parties?.[0]?.players?.[0]?.metadata;
+   if(stats?.errorResult||!info)throw new Error("WoWSims could not load abilities for this build.");
+   const category=entry=>entry.category?.replace(/^ActionCategory(Unknown)?/,"").replace(/([a-z])([A-Z])/g,"$1 $2");
+   const spells=(info.spells??[]).filter(spell=>spell.id).map(spell=>({id:spell.id,source:category(spell)||"Spell",castable:spell.isCastable,
+    channeled:spell.isChanneled,friendly:spell.isFriendly,prepullOnly:spell.prepullOnly,encounterOnly:spell.encounterOnly}));
+   const auras=(info.auras??[]).filter(aura=>aura.id).map(aura=>({id:aura.id,source:category(aura)||"Aura"}));
+   self.postMessage({result:[...spells,...auras]});
+   return;
+  }
   if(input.trace){
    await startEngine(module);
    startup=false;

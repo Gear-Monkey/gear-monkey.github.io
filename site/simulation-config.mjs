@@ -11,7 +11,7 @@ export const simConsumeFields=[
  ["swapMhImbueId","Swap main-hand stone or oil",6],["swapOhImbueId","Swap off-hand stone or oil",6],
  ["swapMhWeaponImbueId","Swap main-hand imbue",13],["swapOhWeaponImbueId","Swap off-hand imbue",13],
  ["potions","Additional available potions",1,0,true],["conjuredItems","Additional available conjured items",12,0,true],
- ["elixirIds","Elixirs",11,0,true],["extraIds","Other consumables",[4,7,8,9,10],0,true]
+ ["elixirIds","Elixirs",11,0,true],["extraIds","Other consumables",[4,5,7,8,9,10],0,true]
 ];
 
 export function defaultSimConfig(preset){
@@ -52,12 +52,13 @@ export function simTalentIssue(trees,string){
 }
 
 export function simConsumeOptions(consumables,field,classId){
- const [, ,types,potionClass]=field;
+ const [key, ,types,potionClass]=field;
  return consumables.filter(item=>[types].flat().includes(item.type)&&
+  (item.type!==5||Boolean(item.sideExplosive)===(key==="extraIds"))&&
   (!potionClass||item.potionClasses?.includes(potionClass))&&(!item.classAllowlist?.length||item.classAllowlist.includes(classId)));
 }
 
-export function checkSimRotation(rotation){
+export function checkSimRotation(rotation,{draft=false}={}){
  if(!rotation||Array.isArray(rotation)||typeof rotation!=="object"||JSON.stringify(rotation).length>simRotationLimit){
   throw new Error("Enter a WoWSims rotation object within the size limit.");
  }
@@ -70,9 +71,15 @@ export function checkSimRotation(rotation){
    throw new Error(field+" must be an array of rotation entries.");
   }
  }
- if(rotation.priorityList?.some(row=>!row.hide&&(!row.action||typeof row.action!=="object"||Array.isArray(row.action)))){
-  throw new Error("Each enabled priority entry needs a WoWSims action.");
+ if(draft)return rotation;
+ for(const rows of [rotation.priorityList??[],rotation.prepullActions??[],...(rotation.groups??[]).map(group=>group.actions??[])]){
+  if(!Array.isArray(rows)||rows.some(row=>!row||!row.hide&&(!row.action||typeof row.action!=="object"||
+   Array.isArray(row.action)||Object.keys(row.action).every(key=>key==="condition")))){
+   throw new Error("Each enabled rotation entry needs a WoWSims action.");
+  }
  }
+ const groupNames=(rotation.groups??[]).map(group=>group.name?.trim());
+ if(groupNames.some(name=>!name)||new Set(groupNames).size!==groupNames.length)throw new Error("Give each action group a unique name.");
  return rotation;
 }
 

@@ -120,7 +120,10 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .tip .q2{color:#1eff00}.tip .q3{color:#0070dd}.tip .q4{color:#a335ee}.tip .q5{color:#ff8000}
 .tip-slot{display:flex;justify-content:space-between;gap:2rem}.tip-effects{margin-top:0}.tip-row{display:block;white-space:pre-wrap}.tip-source{color:#fff;margin-top:.55em}.tip-set{color:#ffd100;margin-top:1em}.tip-worn,.tip-inactive{padding-left:.6em}.tip-bonuses{margin-top:1em}.tip-bonuses .tip-inactive,.tip-bonuses .tip-active{padding-left:0}.tip-worn{color:white}.tip-inactive{color:#9d9d9d}.tip-active{color:#00ff00}
 .autofill-toggle{display:block;margin-top:4px;font-size:.75rem}dialog.autofill-exclusions{margin:auto}.autofill-exclusions ul{list-style:none;padding:0}.autofill-exclusions li{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:4px 0}
-aside.panel>#autofill{display:block;width:calc(100% - 32px);margin:12px 16px 6px}
+.filters-panel{background-clip:padding-box}
+.filters-panel>#autofill{display:block;width:calc(100% - 32px);margin:12px 16px 5px}
+.filters-panel>.panelhead{background:none;box-shadow:none;border-bottom:1px solid var(--line);padding-top:8px}
+@media(max-width:700px){.filters-panel>#autofill{width:calc(100% - 24px);margin-inline:12px}}
 
 .top{display:flex;flex-direction:column;align-items:center;gap:12px}.top .brand{flex-direction:column;align-items:center;gap:6px}.top h1{margin:0;text-align:center}.top .actions{justify-content:center}
 .dialog-head,.gear-header-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.gear-header-actions select{width:auto;max-width:14rem}.slot button.slotlabel{display:block;padding:0;background:transparent;border:0;box-shadow:none;text-align:left}.dialog-head{justify-content:space-between}.dialog-head h2{margin:0}dialog{width:min(90vw,32rem);max-height:75vh;overflow:auto;color:var(--text);background:#242729;border:1px solid #98784c;border-radius:5px;padding:1rem;box-shadow:0 12px 40px #0009}dialog::backdrop{background:#000a}dialog label{display:block;margin:.8rem 0 .3rem}dialog form>button{margin-top:.6rem}.notice{margin:0 0 .75rem}.score[data-ep]{cursor:help;position:relative}.score[data-ep]:hover::after,.score[data-ep]:focus::after{content:attr(data-ep);position:absolute;right:0;top:100%;z-index:10;width:max-content;max-width:min(20rem,calc(100vw - 16px));padding:6px 9px;color:#fff;background:#16191b;border:1px solid #967747;border-radius:3px;font-weight:normal;text-align:left;white-space:pre-line;pointer-events:none}
@@ -196,19 +199,63 @@ aside.panel>#autofill{display:block;width:calc(100% - 32px);margin:12px 16px 6px
 .sim-adv-field input,.sim-adv-field select,.sim-adv-field textarea,.sim-adv-presets input,.sim-adv-presets select{display:block;width:100%;min-width:0;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:3px;background:#161c1d;color:var(--text);font:inherit;box-sizing:border-box}
 .sim-adv-presets>div{flex:1 1 12rem;min-width:0}
 .sim-adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:10px}
-.sim-adv-talent-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff17}
-#sim-advanced-dialog .sim-adv-talent-row label{margin:0}
-.sim-adv-talent-row input{width:3.4rem;text-align:center}
+.sim-adv-talent-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sim-talent-trees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sim-talent-tree{min-width:0;padding:8px;border:1px solid var(--line);border-radius:4px;background:radial-gradient(ellipse at 50% 0,var(--tree-glow) 0%,transparent 75%),#181e20}
+.sim-talent-tree:nth-child(1){--tree-glow:#88623742}.sim-talent-tree:nth-child(2){--tree-glow:#447d874b}.sim-talent-tree:nth-child(3){--tree-glow:#863f414d}
+.sim-tree-title{display:flex;justify-content:space-between;gap:2px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;margin:0 0 6px}
+.sim-tree-title span{color:var(--gold);font-variant-numeric:tabular-nums}
+.sim-talent-grid{--talent-step:49px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--talent-step);position:relative;isolation:isolate}
+.sim-talent-node{position:relative;display:grid;place-items:center;isolation:isolate;justify-self:center;align-self:center;width:min(100%,36px);height:36px;padding:1px;border:1px solid #b3944e;border-radius:4px;background:#111918;box-shadow:none;z-index:2}
+.sim-talent-node .sim-icon{width:100%;height:100%;border:0}
+.sim-talent-node[data-locked=true] .sim-icon{filter:grayscale(1) brightness(.69)}
+.sim-talent-node[data-ranked=true]{border-color:#90c582;box-shadow:0 0 5px #6aa56780}
+.sim-talent-node[data-maxed=true]{border-color:#e8bd68;box-shadow:0 0 5px #b9924790}
+.sim-talent-node[data-selected=true]{outline:2px solid var(--gold);outline-offset:2px}
+.sim-tal-rank{font-size:9px;line-height:1;padding:2px 3px;background:#101817;color:#ead9a7;border:1px solid #534c35;border-radius:3px;position:absolute;right:-5px;bottom:-4px;font-variant-numeric:tabular-nums}
+.sim-talent-path{position:absolute;pointer-events:none;z-index:1;opacity:.45;border-color:#b7a873;border-style:solid;border-width:0;border-top-width:1px}
+.sim-talent-path[data-side=left]{border-left-width:1px}.sim-talent-path[data-side=right]{border-right-width:1px}
+.sim-talent-path[data-met=true]{border-color:#c8b16b;opacity:.9}
+.sim-talent-inspector{display:flex;align-items:center;gap:8px;background:#181e20;border:1px solid var(--line);padding:7px;margin:.65rem 0}
+.sim-talent-inspector>div{flex:1;min-width:0;display:grid;gap:2px}.sim-talent-controls{display:flex;gap:4px}.sim-talent-inspector a{font-size:.8rem;justify-self:start}
+.sim-talent-nav{display:none}
+.sim-icon{display:inline-grid;place-items:center;object-fit:cover;width:28px;height:28px;flex:none;border:1px solid #806847;border-radius:3px;background:#121919;color:var(--muted);overflow:hidden}
+.sim-consume-set{margin:0 0 .65rem;padding:8px;border:1px solid var(--line);border-radius:4px;background:#181e20}
+.sim-consume-set h3{margin:0 0 6px!important}
+.sim-consume-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:6px}
+.sim-consume-pick,.sim-apl-summary{display:flex;align-items:center;gap:7px;text-align:left;min-width:0}
+.sim-consume-pick{width:100%;padding:5px}.sim-consume-pick span:last-child{min-width:0}
+.sim-consume-pick strong,.sim-consume-pick small{display:block;font-size:.8rem}
+.sim-consume-picker{grid-column:1/-1;padding:8px;background:#131a1b;border:1px solid #806847;border-radius:4px}
+.sim-choice-list{display:grid;gap:4px;max-height:13rem;overflow:auto;margin-top:6px}
+.sim-choice-list button{display:flex;align-items:center;text-align:left;gap:6px;padding:4px 6px;min-width:0}
+.sim-choice-list button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.sim-apl-list{margin:6px 0;padding:0;list-style:none;display:grid;gap:5px}
+.sim-apl-row{border:1px solid var(--line);border-radius:4px;background:#191f20;min-width:0}
+.sim-apl-toolbar,.sim-apl-summary{display:flex;align-items:center;gap:4px;padding:4px}
+.sim-apl-toolbar .sim-apl-summary{flex:1;min-width:0;overflow-wrap:anywhere;background:transparent;border-color:transparent;box-shadow:none}
+.sim-apl-summary span:last-child{min-width:0}.sim-apl-summary small{display:block}
+.sim-apl-row[data-inactive=true] .sim-apl-summary{opacity:.6}
+.sim-apl-editor{border-top:1px solid var(--line);padding:7px;min-width:0}
+.sim-apl-fields{display:grid;gap:6px;min-width:0}
+.sim-apl-block{border:1px solid var(--line);border-radius:4px;padding:5px;min-width:0}
+.sim-apl-block summary{cursor:pointer;color:var(--gold)}
+.sim-apl-fieldlist{display:grid;gap:6px;padding-top:4px}
+.sim-apl-fieldlist>button{justify-self:start}
+.sim-apl-raw{margin-top:8px}
+#sim-advanced-footer:has(#sim-advanced-actions:not([hidden])){position:sticky;bottom:-1rem;z-index:4;background:#242729;padding:2px 0 6px;border-top:1px solid var(--line)}
+#sim-advanced-footer #sim-advanced-status:empty{display:none}
+@media(max-width:650px){
+ .sim-talent-nav{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
+ .sim-talent-trees{grid-template-columns:1fr}.sim-talent-tree[data-active=false]{display:none}
+ .sim-talent-layout{display:flex;flex-direction:column}
+ .sim-talent-inspector{order:-1;position:sticky;top:-1rem;z-index:3;margin:0 0 6px}
+ .sim-talent-node{width:39px;height:39px}.sim-apl-toolbar{flex-wrap:wrap}
+}
 .sim-adv-help,.sim-adv-status{color:var(--muted);font-size:.85rem}
 .sim-adv-status{min-height:1.3em;overflow-wrap:anywhere}
 .sim-adv-status.error{color:#ffab9b}
-.sim-adv-checks{max-height:12rem;overflow:auto;padding:4px 8px;border:1px solid var(--line)}
-#sim-advanced-dialog .sim-adv-checks label{display:flex;align-items:center;gap:5px;margin:4px 0}
 .sim-adv-rotation{min-height:13rem;resize:vertical;font-family:ui-monospace,monospace!important;font-size:.8rem!important}
-.sim-adv-priority{max-height:17rem;overflow:auto;margin:.5rem 0;padding:0;list-style:none}
-.sim-adv-priority li{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:3px 0}
-.sim-adv-priority li span{flex:1;overflow-wrap:anywhere}
-.sim-adv-priority button{padding:3px 7px}
 .sim-adv-table{max-height:24rem;overflow:auto}
 .sim-adv-table table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}
 .sim-adv-table th,.sim-adv-table td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -323,7 +370,7 @@ try {
 </section>
 
 <main class="layout">
-<aside class="panel"><button id="autofill" class="primary">✦ Autofill best gear</button><div class="panelhead"><h2>Filters</h2><button id="reset">Reset</button></div><div class="body">
+<aside class="panel filters-panel"><button id="autofill" class="primary">✦ Autofill best gear</button><div class="panelhead"><h2>Filters</h2><button id="reset">Reset</button></div><div class="body">
 <section class="filterblock"><h3>Combat settings</h3><div id="single-talent"><div class="split"><label id="talent-label" for="talent">Precision talent</label><strong id="talentVal"></strong></div><input id="talent" type="range" min="0" max="3" step="1"></div><div id="maelstrom-control" hidden><div class="split"><label for="maelstrom">Maelstrom Weapon talent</label><strong id="maelstrom-value"></strong></div><input id="maelstrom" type="range" min="0" max="5" step="1"></div><div id="shot-order-control" hidden><label for="shot-order">Wildstalker 5-piece rotation</label><select id="shot-order"><option value="arcane">Arcane Shot first</option><option value="aimed">Aimed Shot first</option><option value="multi">Multi-Shot rotation</option></select></div><details id="hunter-talents" hidden><summary>Hunter talents · <span id="hunter-points"></span>/51</summary><label for="hunter-tree">Talent tree</label><select id="hunter-tree"></select><small id="hunter-pet-talents"></small><div id="hunter-ranks"></div><div class="hunter-actions"><button id="hunter-preset" type="button">Use spec preset</button><button id="hunter-clear" type="button">Clear talents</button></div><small>Gear scoring includes passive stat conversions. DPS includes basic attacks and measured set effects.</small></details><div class="split"><label for="extraHit">Other bonus hit %</label><strong id="gearHitNeed"></strong></div><input id="extraHit" type="number" min="0" max="8" step=".1"><label class="check" title="Value hit only up to 5% total, including talents and racial bonuses. Gear may incidentally exceed the target."><input id="hit-mode" type="checkbox"> 5% max hit (dungeons / open world)</label><div id="bonus-defense-wrap" hidden><label for="bonus-defense">Bonus defense (talents / other)</label><input id="bonus-defense" type="number" min="0" max="140" step="1"></div><label class="check"><input id="front" type="checkbox"> Attacking from front (14% expertise)</label><label class="check raw-option"><input id="weaponRawStats" type="checkbox" aria-describedby="weaponRawHelp"> Weapon Raw stats <span class="raw-info" aria-hidden="true">ⓘ</span><span class="raw-help" id="weaponRawHelp" role="tooltip">When checked, weapons are ranked using weighted raw stats and weapon DPS only. Special effects, procs and effects you activate are excluded. Hit caps still apply.</span></label><label class="check raw-option"><input id="trinketRawStats" type="checkbox" aria-describedby="trinketRawHelp"> Trinket Raw stats <span class="raw-info" aria-hidden="true">ⓘ</span><span class="raw-help" id="trinketRawHelp" role="tooltip">When checked, trinkets are ranked using weighted passive stats only. Special effects, procs and effects you activate are excluded. Hit caps still apply.</span></label></section>
 <section class="filterblock"><h3>Acquisition</h3><div class="split"><label for="rank">Maximum PvP rank</label><strong id="rankVal"></strong></div><input id="rank" type="range" min="0" max="14" step="1"><div class="split"><small>Rank 0</small><small>Rank 14</small></div><div class="split"><label for="rep">Maximum reputation</label><strong id="repVal"></strong></div><input id="rep" type="range" min="0" max="5" step="1"><div class="split"><small>None</small><small>Exalted</small></div><div class="filter-check-help raw-option">
  <label class="check"><input id="avoidT05" type="checkbox" aria-describedby="t05-quest-help"> Avoid Tier 0.5 quest rewards</label>
@@ -476,8 +523,10 @@ try {
   </div>
   <div id="sim-advanced-tabs" class="sim-adv-tabs" role="tablist" aria-label="Simulation settings"></div>
   <div id="sim-advanced-sheet" class="sim-adv-sheet"></div>
-  <div id="sim-advanced-actions" class="sim-adv-actions"><button type="button" id="sim-advanced-reset">Reset to defaults</button><button type="submit" id="sim-advanced-save">Save</button></div>
-  <p id="sim-advanced-status" class="sim-adv-status" role="status"></p>
+  <div id="sim-advanced-footer">
+   <div id="sim-advanced-actions" class="sim-adv-actions"><button type="button" id="sim-advanced-reset">Reset to defaults</button><button type="submit" id="sim-advanced-save">Save</button></div>
+   <p id="sim-advanced-status" class="sim-adv-status" role="status"></p>
+  </div>
  </form>
 </dialog>
 <dialog id="downranking-dialog" aria-labelledby="downranking-dialog-title">
@@ -485,4 +534,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.3d32ea387b6e.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.a1756bc911b0.mjs"></script></body></html>

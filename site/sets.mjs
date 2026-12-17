@@ -193,7 +193,7 @@ const drakeclawSuffixIds=Object.freeze({
 });
 const wowSimsSlots=["Head","Neck","Shoulder","Back","Chest","Wrist","Hands","Waist","Legs","Feet","Finger","Finger","Trinket","Trinket","Main Hand","Off Hand","Ranged"];
 const wowSimsApiVersion=4;
-export function wowSimsItems(profile,picks,pendingIds=null){
+export function wowSimsItems(profile,picks,pendingIds=null,allowEmpty=false){
  const items=wowSimsSlots.map((slot,index)=>{
   const occurrence=wowSimsSlots.slice(0,index).filter(s=>s===slot).length;
   const candidates=profile.slots.flatMap((s,j)=>(s===slot||slot==="Ranged"&&s==="Relic"||slot==="Main Hand"&&s==="Two-Hand")?[j]:[]);
@@ -210,7 +210,7 @@ export function wowSimsItems(profile,picks,pendingIds=null){
   }
   return spec;
  });
- if(!items.some(i=>i.id))throw new Error("Equip at least one item to use WoWSims.");
+ if(!allowEmpty&&!items.some(i=>i.id))throw new Error("Equip at least one item to use WoWSims.");
  return items;
 }
 export function wowSimsExport(profile,picks,pendingIds=null){
