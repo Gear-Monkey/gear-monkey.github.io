@@ -1,8 +1,8 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.4c2623930ef4.mjs";
-import {rogueProcDps} from "./rogue-procs.4c2623930ef4.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.4c2623930ef4.mjs";
-import {trinketGuides} from "./guide-data.4c2623930ef4.mjs";
-import {hunterPreset} from "./hunter-talents.4c2623930ef4.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.cacea7994b1d.mjs";
+import {rogueProcDps} from "./rogue-procs.cacea7994b1d.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.cacea7994b1d.mjs";
+import {trinketGuides} from "./guide-data.cacea7994b1d.mjs";
+import {hunterPreset} from "./hunter-talents.cacea7994b1d.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",

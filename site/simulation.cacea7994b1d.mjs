@@ -1,5 +1,5 @@
-import {wowSimsItems} from "./sets.4c2623930ef4.mjs";
-import {wowSimsRelease} from "./simulation-release.4c2623930ef4.mjs";
+import {wowSimsItems} from "./sets.cacea7994b1d.mjs";
+import {wowSimsRelease} from "./simulation-release.cacea7994b1d.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationIterations=300;
@@ -66,10 +66,30 @@ export function simulationSummary(result,request,role){
  };
 }
 
-export function runSetSimulation(input,{signal,onRunning}){
+class SimulationStartupError extends Error {}
+let workerUrl=new URL("./simulation-worker.cacea7994b1d.mjs",import.meta.url);
+
+export async function runSetSimulation(input,{signal,onRunning,onRetry}){
+ try{
+  return await runWorker(workerUrl,input,signal,onRunning);
+ }catch(error){
+  if(!(error instanceof SimulationStartupError))throw error;
+  signal.throwIfAborted();
+  // A tab can outlive its deployed bundle. The stable entry loads the current worker.
+  const currentWorker=new URL("simulation-worker.mjs",import.meta.url);
+  currentWorker.searchParams.set("retry",Date.now());
+  onRetry?.();
+  const result=await runWorker(currentWorker,input,signal,onRunning);
+  workerUrl=currentWorker;
+  return result;
+ }
+}
+
+function runWorker(url,input,signal,onRunning){
  return new Promise((resolve,reject)=>{
   signal.throwIfAborted();
-  const worker=new Worker(new URL("./simulation-worker.4c2623930ef4.mjs",import.meta.url),{type:"module"});
+  const worker=new Worker(url,{type:"module"});
+  let running=false;
   const timer=setTimeout(()=>finish(reject,new Error("WoWSims timed out. Try running the set again.")),75000);
   const abort=()=>finish(reject,signal.reason);
   function finish(callback,value){
@@ -79,10 +99,15 @@ export function runSetSimulation(input,{signal,onRunning}){
    callback(value);
   }
   signal.addEventListener("abort",abort,{once:true});
-  worker.onerror=()=>finish(reject,new Error("The WoWSims engine could not start. Try again."));
+  worker.onerror=event=>{
+   event.preventDefault();
+   const error=running?new Error("The WoWSims engine stopped while running this set."):
+    new SimulationStartupError("The WoWSims engine could not start. Try again.");
+   finish(reject,error);
+  };
   worker.onmessage=({data})=>{
-   if(data.running)onRunning();
-   else if(data.error)finish(reject,new Error(data.error));
+   if(data.running){running=true;onRunning();}
+   else if(data.error)finish(reject,data.startup?new SimulationStartupError(data.error):new Error(data.error));
    else finish(resolve,data.result);
   };
   try{worker.postMessage(input);}
