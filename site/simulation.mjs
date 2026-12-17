@@ -1,4 +1,4 @@
-import {wowSimsItems} from "./sets.db376eaa84ed.mjs";
+import {wowSimsItems} from "./sets.e5604552109c.mjs";
 
 export const simulationVersion="v1.0.81";
 export const simulationIterations=300;
@@ -52,11 +52,10 @@ export function simulationSummary(result,request,role){
  if(!player||result.iterationsDone!==request.simOptions.iterations){
   throw new Error("WoWSims could not finish this simulation.");
  }
- const dps=result.raidMetrics.dps;
- // WoWSims' 95% margin for the mean uses Z95 and the run's observed standard deviation.
- const margin=Number.isFinite(dps?.stdev)&&dps.stdev>=0&&result.iterationsDone>1?
-  1.96*dps.stdev/Math.sqrt(result.iterationsDone):null;
- const dpsMetric=["DPS",dps?.avg,margin];
+ const dps=player.dps;
+ // The WoWSims DPS readout displays the player's mean and per-iteration standard deviation.
+ const deviation=Number.isFinite(dps?.stdev)&&dps.stdev>=0?dps.stdev:null;
+ const dpsMetric=["DPS",dps?.avg,deviation];
  const metrics=role==="healer"?[["HPS",player.hps?.avg]]:
   role==="tank"?[["TPS",player.threat?.avg],["Damage taken / sec",player.dtps?.avg],dpsMetric]:[dpsMetric];
  if(metrics.some(([,value])=>!Number.isFinite(value)))throw new Error("WoWSims returned incomplete results.");
@@ -69,7 +68,7 @@ export function simulationSummary(result,request,role){
 export function runSetSimulation(input,{signal,onRunning}){
  return new Promise((resolve,reject)=>{
   signal.throwIfAborted();
-  const worker=new Worker(new URL("./simulation-worker.db376eaa84ed.mjs",import.meta.url),{type:"module"});
+  const worker=new Worker(new URL("./simulation-worker.e5604552109c.mjs",import.meta.url),{type:"module"});
   const timer=setTimeout(()=>finish(reject,new Error("WoWSims timed out. Try running the set again.")),75000);
   const abort=()=>finish(reject,signal.reason);
   function finish(callback,value){
