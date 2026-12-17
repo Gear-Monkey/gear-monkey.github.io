@@ -1,4 +1,9 @@
 export const simEnemyTypes=["Unknown","Beast","Demon","Dragonkin","Elemental","Giant","Humanoid","Mechanical","Undead"].map(name=>"MobType"+name);
+export const simEnemyLevels=[63,62,61,60];
+export const simAuraScopes=["raidBuffs","partyBuffs","playerBuffs","debuffs"];
+// WoWSims Forever's ExpectedStat armor for levels 60–63 and class armor modifiers.
+const creatureArmor={60:3566,61:3622,62:3677,63:3731};
+const creatureArmorModifiers={ClassPaladin:0.81,ClassMage:0.51,2:0.81,8:0.51};
 export const simTargetLimit=20;
 export const simDurationLimit=3600;
 export const simTalentLimit=51;
@@ -11,15 +16,17 @@ export const simConsumeFields=[
  ["swapMhImbueId","Swap main-hand stone or oil",6],["swapOhImbueId","Swap off-hand stone or oil",6],
  ["swapMhWeaponImbueId","Swap main-hand imbue",13],["swapOhWeaponImbueId","Swap off-hand imbue",13],
  ["potions","Additional available potions",1,0,true],["conjuredItems","Additional available conjured items",12,0,true],
- ["elixirIds","Elixirs",11,0,true],["extraIds","Other consumables",[4,5,7,8,9,10],0,true]
+ ["elixirIds","Elixirs",11,0,true],["extraIds","Other consumables",[0,4,5,7,8,9,10],0,true]
 ];
 
 export function defaultSimConfig(preset){
  const {encounter,raid}=preset;
- const player=raid.parties[0].players[0];
+ const party=raid.parties[0],player=party.players[0];
  return {duration:encounter.duration,variation:encounter.durationVariation??0,count:encounter.targets.length,
-  enemyType:encounter.targets[0]?.mobType??"MobTypeUnknown",talents:player.talentsString??"",
-  consumables:structuredClone(player.consumables??{}),rotation:structuredClone(player.rotation)};
+  enemyType:encounter.targets[0]?.mobType??"MobTypeUnknown",enemyLevel:encounter.targets[0]?.level||63,talents:player.talentsString??"",
+  consumables:structuredClone(player.consumables??{}),rotation:structuredClone(player.rotation),
+  raidBuffs:structuredClone(raid.buffs??{}),partyBuffs:structuredClone(party.buffs??{}),
+  playerBuffs:structuredClone(player.buffs??{}),debuffs:structuredClone(raid.debuffs??{})};
 }
 
 export function talentPoints(trees,string){
@@ -85,17 +92,29 @@ export function checkSimRotation(rotation,{draft=false}={}){
 
 export function applySimConfig(raid,encounter,config){
  if(!config)return;
- const {duration,variation,count,enemyType,talents,consumables,rotation}=config;
+ const {duration,variation,count,enemyType,enemyLevel,talents,consumables,rotation}=config;
  if(!Number.isFinite(duration)||duration<1||duration>simDurationLimit||!Number.isFinite(variation)||variation<0||variation>=duration){
   throw new Error("Enter a fight length and a variation smaller than the fight length.");
  }
  if(!Number.isInteger(count)||count<1||count>simTargetLimit||!simEnemyTypes.includes(enemyType))throw new Error("Choose a valid enemy type and count.");
+ if(enemyLevel!==undefined&&!simEnemyLevels.includes(enemyLevel))throw new Error("Choose a mob level from 60 to 63.");
  if(typeof talents!=="string"||!/^\d{0,40}(-\d{0,40}){0,2}$/.test(talents)||[...talents].reduce((sum,char)=>sum+(Number(char)||0),0)>simTalentLimit){
   throw new Error("The talent build is invalid.");
  }
  if(!consumables||Array.isArray(consumables)||typeof consumables!=="object"||Object.values(consumables).some(value=>
   ![value].flat().every(id=>Number.isSafeInteger(id)&&id>=0)))throw new Error("The consumable selections are invalid.");
- const player=raid.parties[0].players[0];
+ for(const scope of simAuraScopes){
+  const effects=config[scope];
+  if(effects!==undefined&&(!effects||typeof effects!=="object"||Array.isArray(effects)||Object.values(effects).some(value=>
+   typeof value!=="boolean"&&!(Number.isFinite(value)&&value>=0)&&!/^TristateEffect(?:Missing|Regular|Improved)$/.test(value)))){
+   throw new Error("The buff and debuff selections are invalid.");
+  }
+ }
+ const party=raid.parties[0],player=party.players[0];
+ if(config.raidBuffs!==undefined)raid.buffs=config.raidBuffs;
+ if(config.partyBuffs!==undefined)party.buffs=config.partyBuffs;
+ if(config.playerBuffs!==undefined)player.buffs=config.playerBuffs;
+ if(config.debuffs!==undefined)raid.debuffs=config.debuffs;
  player.talentsString=talents;
  player.consumables=consumables;
  player.rotation=checkSimRotation(rotation);
@@ -106,6 +125,12 @@ export function applySimConfig(raid,encounter,config){
   const target=structuredClone(targets[index]??targets[0]);
   if(index>=targets.length)target.name=(target.name??"Enemy")+" "+(index+1);
   target.mobType=enemyType;
+  if(enemyLevel!==undefined&&enemyLevel!==(target.level||63)){
+   target.level=enemyLevel;
+   target.stats??=[];
+   while(target.stats.length<=27)target.stats.push(0);
+   target.stats[27]=Math.floor(creatureArmor[enemyLevel]*(creatureArmorModifiers[target.unitClass]??1));
+  }
   return target;
  });
 }

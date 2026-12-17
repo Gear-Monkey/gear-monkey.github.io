@@ -1,12 +1,13 @@
-import {createNode as node} from "./ui.a1756bc911b0.mjs";
-import {simulationCacheBuild,simulationVersion} from "./simulation.a1756bc911b0.mjs";
-import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.a1756bc911b0.mjs";
-import {simulationTalentEditor} from "./simulation-talent-editor.a1756bc911b0.mjs";
-import {simulationConsumablesEditor} from "./simulation-consumables-editor.a1756bc911b0.mjs";
-import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.a1756bc911b0.mjs";
-import {simTimeline} from "./simulation-details.a1756bc911b0.mjs";
+import {createNode as node} from "./ui.cfdf4b67ea57.mjs";
+import {simulationCacheBuild,simulationVersion} from "./simulation.cfdf4b67ea57.mjs";
+import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.cfdf4b67ea57.mjs";
+import {simulationTalentEditor} from "./simulation-talent-editor.cfdf4b67ea57.mjs";
+import {simulationConsumablesEditor} from "./simulation-consumables-editor.cfdf4b67ea57.mjs";
+import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.cfdf4b67ea57.mjs";
+import {simTimeline} from "./simulation-details.cfdf4b67ea57.mjs";
 
-const tabs=["Encounter","Talents","Consumables","Rotation","Detailed results"];
+const tabs=["Encounter","Talents","Consumables","Buffs","Debuffs","Rotation","Detailed results"];
+const resultsIndex=tabs.indexOf("Detailed results");
 const resultsTabs=["Damage","Buffs","Debuffs","Casts","Resources","Timeline","Log"];
 const classIds={warrior:1,paladin:2,hunter:3,rogue:4,priest:5,shaman:7,mage:8,warlock:9,druid:11};
 const number=new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
@@ -69,7 +70,7 @@ export function createSimAdvanced(dialog,api){
   return id.rank?base+" (rank "+id.rank+")":base;
  }
  function setDraft(options){
-  draft=structuredClone(options??defaults);
+  draft=structuredClone({...defaults,...options});
   rotationText=JSON.stringify(draft.rotation,null,2);
  }
  function validate(){
@@ -94,7 +95,7 @@ export function createSimAdvanced(dialog,api){
   }catch(error){showStatus(error.message,true);return false;}
  }
  function dirtyDraft(){
-  const applied=api.current().options??defaults;
+  const applied={...defaults,...api.current().options};
   try{return JSON.stringify({...draft,rotation:JSON.parse(rotationText)})!==JSON.stringify(applied);}
   catch{return true;}
  }
@@ -108,10 +109,11 @@ export function createSimAdvanced(dialog,api){
  }
  function render(){
   tabButtons(bar,tabs,tab,"sim-adv-tab-",sheet,selectTab);
-  actions.hidden=tab===4||!draft;
-  $("sim-advanced-presets").hidden=tab===4||!draft;
+  actions.hidden=tab===resultsIndex||!draft;
+  $("sim-advanced-presets").hidden=tab===resultsIndex||!draft;
   if(!draft)return;
-  const content=[renderEncounter,renderTalents,renderConsumables,renderRotation,renderResults][tab]();
+  const content=[renderEncounter,renderTalents,renderConsumables,()=>renderAuras([["raidBuffs","Raid buffs"],
+   ["partyBuffs","Party buffs"],["playerBuffs","Personal buffs"]]),()=>renderAuras([["debuffs","Enemy debuffs"]]),renderRotation,renderResults][tab]();
   sheet.replaceChildren(...content);
  }
  function renderEncounter(){
@@ -119,16 +121,39 @@ export function createSimAdvanced(dialog,api){
    numeric("duration","Fight time (seconds)",1,simDurationLimit,"any"),numeric("variation","Random variation (± seconds)",0,simDurationLimit,"any"),
    field("sim-enemy-type","Enemy type",selectInput("sim-enemy-type",draft.enemyType,
     simEnemyTypes.map(type=>[type,type==="MobTypeUnknown"?"Unspecified":type.replace("MobType","")]),value=>{draft.enemyType=value;})),
+   field("sim-enemy-level","Mob level",selectInput("sim-enemy-level",draft.enemyLevel,
+    simEnemyLevels.map(level=>[level,String(level)]),value=>{draft.enemyLevel=Number(value);})),
    numeric("count","Number of enemies",1,simTargetLimit)
   ])];
  }
  function renderTalents(){
   return simulationTalentEditor({trees,spells:metadata.spellIcons,value:draft.talents,
-   change:value=>{draft.talents=value;},status:showStatus});
+   change:value=>{draft.talents=value;},status:showStatus,weaponSpeed:metadata.weapons[context.equipment?.main]?.speed});
  }
  function renderConsumables(){
   return simulationConsumablesEditor({metadata,player:preset.raid.parties[0].players[0],classId:classIds[context.className],
-   race:context.race,value:draft.consumables,equipment:context.equipment});
+   race:context.race,value:draft.consumables,equipment:context.equipment,
+   order:{...context.consumableOrder,enemyType:draft.enemyType,enemyLevel:draft.enemyLevel}});
+ }
+ function renderAuras(groups){
+  return groups.map(([scope,title])=>{
+   const effects=draft[scope];
+   const controls=metadata.auras[scope].map(({field:key,label,kind,ranks,max})=>{
+    const id="sim-"+scope+"-"+key,current=effects[key];
+    const write=value=>{effects[key]=value;};
+    if(kind==="Boolean")return node("label",{class:"sim-aura-toggle",for:id},[
+     node("input",{id,type:"checkbox",checked:current?"":null,onChange:event=>write(event.target.checked)}),node("span",{text:label})]);
+    if(kind==="Number")return field(id,label,node("input",{id,type:"number",min:0,step:"any",value:current??0,
+     onInput:event=>write(event.target.value===""?0:event.target.valueAsNumber)}));
+    if(kind==="Tristate"){
+     const states=["Missing","Regular","Improved"].map((name,index)=>["TristateEffect"+name,index?name:"Off"]);
+     return field(id,label,selectInput(id,typeof current==="number"?states[current]?.[0]:current??states[0][0],states,write));
+    }
+    const levels=ranks??Array.from({length:max},(_,index)=>String(index+1));
+    return field(id,label,selectInput(id,current??0,[[0,"Off"],...levels.map((text,index)=>[index+1,text])],value=>write(Number(value))));
+   });
+   return node("section",{class:"sim-consume-set"},[node("h3",{text:title}),node("div",{class:"sim-adv-grid"},controls)]);
+  });
  }
  function renderRotation(){
   const options={...draft,rotation:defaults.rotation};
@@ -203,7 +228,7 @@ export function createSimAdvanced(dialog,api){
    if(traceTask===task)trace={...sample,result};
   }catch(error){if(traceTask===task&&!controller.signal.aborted)trace={error:error.message,result};}
   finally{
-   if(traceTask===task){traceTask=null;if(dialog.open&&tab===4&&resultTab>=5)render();}
+   if(traceTask===task){traceTask=null;if(dialog.open&&tab===resultsIndex&&resultTab>=5)render();}
   }
  }
  function renderResults(){
@@ -269,14 +294,14 @@ export function createSimAdvanced(dialog,api){
     defaults=defaultSimConfig(preset);setDraft(session.options);
     classBook=rotationBook(Object.entries(presets).filter(([spec])=>spec.startsWith(session.className+"-"))
      .map(([,value])=>value.raid.parties[0].players[0].rotation));
-    const selected=api.presets(session.spec).find(entry=>JSON.stringify(entry.options)===JSON.stringify(draft));
+   const selected=api.presets(session.spec).find(entry=>JSON.stringify({...defaults,...entry.options})===JSON.stringify(draft));
     updatePresetList(selected?"preset:"+selected.name:session.options?"":"default");
     if(selected)presetName.value=selected.name;
     render();
    }catch(error){if(context===session){sheet.replaceChildren();showStatus(error.message,true);}}
    finally{if(context===session)sheet.removeAttribute("aria-busy");}
   },
-  refresh(){if(dialog.open&&draft&&tab===4)render();},
+  refresh(){if(dialog.open&&draft&&tab===resultsIndex)render();},
   progress(){const live=$("sim-adv-live");if(live)live.textContent=liveResult();}
  };
 }
