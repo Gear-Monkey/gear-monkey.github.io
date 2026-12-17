@@ -1,0 +1,91 @@
+{
+	"class":"priest",
+	"name":"Binding Heal",
+	"type":"heal",
+	"description":"Heals a friendly target and the caster for ${powerMin} to ${powerMax}. Low threat.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"directCoeff":0.429,
+	"critable":true,
+	"ranks":[
+		{	"rank":1,
+			"level":25,
+			"cost":155,
+			"range":40,
+			"baseCastTime":1.5,
+			"amountTargets":2,
+			"powerMin":235,
+			"powerMax":286,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":2,
+			"level":32,
+			"cost":185,
+			"range":40,
+			"baseCastTime":1.5,
+			"amountTargets":2,
+			"powerMin":295,
+			"powerMax":354,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":3,
+			"level":38,
+			"cost":215,
+			"range":40,
+			"baseCastTime":1.5,
+			"amountTargets":2,
+			"powerMin":362,
+			"powerMax":432,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":4,
+			"level":44,
+			"cost":265,
+			"range":40,
+			"baseCastTime":1.5,
+			"amountTargets":2,
+			"powerMin":478,
+			"powerMax":569,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":5,
+			"level":50,
+			"cost":315,
+			"range":40,
+			"baseCastTime":1.5,
+			"amountTargets":2,
+			"powerMin":606,
+			"powerMax":719,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":6,
+			"level":56,
+			"cost":380,
+			"range":40,
+			"baseCastTime":1.5,
+			"amountTargets":2,
+			"powerMin":772,
+			"powerMax":911,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		}
+	]
+}

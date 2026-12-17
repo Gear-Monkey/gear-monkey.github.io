@@ -1,0 +1,57 @@
+{
+	"class":"druid",
+	"name":"Wild Growth",
+	"type":"heal",
+	"description":"Heals the target and their party for ${tickTotal} over 7 sec. Party members must be within 43 yards of target. The amount healed is applied quickly at first, and slows down as Wild Growth reaches its full duration.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":false,
+	"ranks":[
+		{	"rank":1,
+			"level":40,
+			"cost":550,
+			"range":40,
+			"baseCastTime":3,
+			"amountTargets":5,
+			"powerMin":0,
+			"powerMax":0,
+			"tickFrequency":1,
+			"tickDuration":7,
+			"tickPower":48,
+			"tickTotal":336
+		},
+		{	"rank":2,
+			"level":50,
+			"cost":755,
+			"range":40,
+			"baseCastTime":0,
+			"amountTargets":5,
+			"powerMin":0,
+			"powerMax":0,
+			"tickFrequency":1,
+			"tickDuration":7,
+			"tickPower":70,
+			"tickTotal":493
+		},
+		{	"rank":3,
+			"level":60,
+			"cost":1050,
+			"range":40,
+			"baseCastTime":0,
+			"amountTargets":5,
+			"powerMin":0,
+			"powerMax":0,
+			"tickFrequency":1,
+			"tickDuration":7,
+			"tickPower":97,
+			"tickTotal":769
+		}
+	]
+}
