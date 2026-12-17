@@ -190,3 +190,50 @@ export function wowSimsItems(profile,picks,pendingIds=null){
 export function wowSimsExport(profile,picks,pendingIds=null){
  return JSON.stringify({apiVersion:wowSimsApiVersion,player:{equipment:{items:wowSimsItems(profile,picks,pendingIds)}}},null,2);
 }
+
+// WoWSims groups several planner specs on the same simulator page.
+const wowSimsPages={
+ "paladin-ret":"retribution","paladin-shock":"retribution","paladin-prot":"protection","paladin-holy":"holy",
+ "warrior-arms":"dps","warrior-fury":"dps","warrior-prot":"protection",
+ "rogue-swords":"dps","rogue-daggers":"dps",
+ "shaman-ele":"elemental","shaman-enh":"enhancement","shaman-resto":"restoration",
+ "hunter-bm":"dps","hunter-mm":"dps","hunter-surv":"dps",
+ "druid-balance":"balance","druid-feral-cat":"feralcat","druid-feral-bear":"feralbear","druid-resto":"restoration",
+ "priest-disc":"healer","priest-holy":"healer","priest-shadow":"dps",
+ "warlock-aff":"dps","warlock-demo":"dps","warlock-destro":"dps",
+ "mage-arcane":"dps","mage-fire":"dps","mage-frost":"dps"
+};
+const wowSimsClasses={Warrior:1,Paladin:2,Hunter:3,Rogue:4,Priest:5,Shaman:7,Mage:8,Warlock:9,Druid:11};
+
+function varint(value){
+ const bytes=[];
+ while(value>=128){
+  bytes.push((value&127)|128);
+  value>>>=7;
+ }
+ bytes.push(value);
+ return bytes;
+}
+const intField=(field,value)=>[...varint(field<<3),...varint(value)];
+const messageField=(field,bytes)=>[...varint((field<<3)|2),...varint(bytes.length),...bytes];
+
+// The WoWSims link wraps IndividualSimSettings in zlib deflate and standard base64.
+// See proto/ui.proto, proto/api.proto, proto/common.proto and ui/sim/state/sim_links.ts.
+export function wowSimsLink(profileId,profile,picks,pendingIds=null){
+ const page=wowSimsPages[profileId],classId=wowSimsClasses[profile.className];
+ if(!page||!classId)throw new Error("WoWSims has no simulator page for this spec.");
+ const items=wowSimsItems(profile,picks,pendingIds);
+ const equipment=items.flatMap(({id,randomSuffix})=>messageField(1,[
+  ...(id?intField(1,id):[]),
+  ...(randomSuffix?intField(2,randomSuffix):[])
+ ]));
+ const player=[...intField(54,wowSimsApiVersion),...intField(2,classId),...messageField(3,equipment)];
+ const settings=Uint8Array.from([...intField(15,wowSimsApiVersion),...messageField(3,player)]);
+ const compressed=new Blob([settings]).stream().pipeThrough(new CompressionStream("deflate"));
+ return new Response(compressed).arrayBuffer().then(buffer=>{
+  const url=new URL("https://www.wowsims.com/forever/"+profile.className.toLowerCase()+"/"+page+"/");
+  url.searchParams.set("i","g"); // Import the Gear category only.
+  url.hash=btoa(String.fromCharCode(...new Uint8Array(buffer)));
+  return url.href;
+ });
+}
