@@ -1,5 +1,5 @@
 import "./assets/wowsims/wasm_exec.js";
-import {simulationRequest,simulationSummary,simulationVersion} from "./simulation.8c9eecf1c7a8.mjs";
+import {simulationRequest,simulationSummary,simulationVersion} from "./simulation.c718497838a0.mjs";
 
 async function asset(name){
  const url=new URL("./assets/wowsims/"+name+"-"+simulationVersion+(name==="engine"?".wasm":".json")+".gz",import.meta.url);

@@ -1,4 +1,4 @@
-import {wowSimsItems} from "./sets.8c9eecf1c7a8.mjs";
+import {wowSimsItems} from "./sets.c718497838a0.mjs";
 
 export const simulationVersion="v1.0.81";
 export const simulationIterations=300;
@@ -65,7 +65,7 @@ export function simulationSummary(result,request,role){
 export function runSetSimulation(input,{signal,onRunning}){
  return new Promise((resolve,reject)=>{
   signal.throwIfAborted();
-  const worker=new Worker(new URL("./simulation-worker.8c9eecf1c7a8.mjs",import.meta.url),{type:"module"});
+  const worker=new Worker(new URL("./simulation-worker.c718497838a0.mjs",import.meta.url),{type:"module"});
   const timer=setTimeout(()=>finish(reject,new Error("WoWSims timed out. Try running the set again.")),75000);
   const abort=()=>finish(reject,signal.reason);
   function finish(callback,value){
