@@ -1,5 +1,5 @@
-import {simulationCacheBuild,simulationRequest,simulationSummary,simulationVersion} from "./simulation.83f74d3c5bfe.mjs";
-import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.83f74d3c5bfe.mjs";
+import {simulationCacheBuild,simulationRequest,simulationSummary,simulationVersion} from "./simulation.3d32ea387b6e.mjs";
+import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.3d32ea387b6e.mjs";
 
 const workerUrl=new URL(import.meta.url);
 const retry=workerUrl.searchParams.get("retry");
@@ -29,7 +29,8 @@ async function startEngine(module){
 
 function simulate(request){
  const raw=globalThis.raidSimJson(JSON.stringify(request));
- return raw?JSON.parse(raw):null;
+ if(!raw)throw new Error("WoWSims could not read these settings. Check the rotation JSON and try again.");
+ return JSON.parse(raw);
 }
 
 function sendToWorker(worker,input){
@@ -56,14 +57,28 @@ async function simulateSet({data:input}){
  const workers=[];
  const closeWorkers=()=>{for(const worker of workers.splice(0))worker.terminate();};
  try{
+  if(input.trace&&(input.expected?.version!==simulationVersion||input.expected?.cacheBuild!==simulationCacheBuild)){
+   startup=false;
+   throw new Error("WoWSims updated. Rerun this gear set to generate a matching timeline and log.");
+  }
   const [presets,database]=await Promise.all([
    asset("sim-presets").then(response=>response.json()),
    asset("sim-data").then(response=>response.json())
   ]);
   startup=false;
-  const request=simulationRequest(input,presets,database);
+  const request=simulationRequest(input,presets,database,input.trace?1:undefined);
   startup=true;
   const module=await WebAssembly.compile(await (await asset("engine")).arrayBuffer());
+  if(input.trace){
+   await startEngine(module);
+   startup=false;
+   self.postMessage({running:true});
+   request.simOptions.debug=true;
+   const trace=simulate(request);
+   simulationSummary(trace,request,input.role);
+   self.postMessage({result:{log:trace.logs??"",duration:trace.firstIterationDuration||trace.avgIterationDuration}});
+   return;
+  }
   const count=Math.min(12,Math.floor((self.navigator.hardwareConcurrency??1)*0.75));
   // Use the native full run for healing or health-based encounters, which can need a presim.
   const incremental=input.role!=="healer"&&!request.encounter.useHealth;

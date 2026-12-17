@@ -1,3 +1,5 @@
+import {collectSimDetails,mergeSimDetails,simDetailRows,simDetailTotals} from "./simulation-details.3d32ea387b6e.mjs";
+
 const blockSize=100;
 const minimumIterations=1000;
 const confidenceZ=1.96;
@@ -14,12 +16,13 @@ export function simulationBlock(request,offset,iterations,simulate){
   const metric=player[field];
   if(metric)metrics[field]={avg:metric.avg,...metric.aggregatorData};
  }
- return {iterations,duration:result.avgIterationDuration,metrics};
+ return {iterations,duration:result.avgIterationDuration,metrics,details:collectSimDetails(result)};
 }
 
 export async function runPrecisionBlocks(request,simulateBlocks,onProgress){
  const {iterations:limit,precision}=request.simOptions;
  const totals={};
+ const detailTotals=simDetailTotals();
  const waiting=[...simulateBlocks],pending=new Map();
  let next=0,completed=0,totalDuration=0,stopped=false;
  const metric=metricField[precision.metric];
@@ -42,6 +45,7 @@ export async function runPrecisionBlocks(request,simulateBlocks,onProgress){
    pending.delete(completed);
    if("error" in block)throw block.error;
    const {iterations,duration,metrics}=block.value;
+   mergeSimDetails(detailTotals,block.value.details);
    for(const [field,{avg,n,sumSq}] of Object.entries(metrics)){
     if(!Number.isFinite(avg)||n!==iterations||!Number.isFinite(sumSq))throw new Error("WoWSims returned incomplete statistics.");
     const total=totals[field]??={sum:0,sumSq:0};
@@ -59,7 +63,8 @@ export async function runPrecisionBlocks(request,simulateBlocks,onProgress){
    // Same stopping rule as WoWSims' PrecisionTarget, based on the 95% interval of the mean.
    const errorPct=avg>0?confidenceZ*stdev/Math.sqrt(completed)/avg*100:0;
    if(completed===limit||(completed>=minimumIterations&&errorPct<=precision.targetErrorPct)){
-    return {raidMetrics:{parties:[{players:[player]}]},iterationsDone:completed,avgIterationDuration:totalDuration/completed,errorPct};
+    return {raidMetrics:{parties:[{players:[player]}]},iterationsDone:completed,avgIterationDuration:totalDuration/completed,
+     errorPct,details:simDetailRows(detailTotals)};
    }
    if(completed===blockSize||completed%reportEvery===0){
     onProgress?.({iterations:completed,errorPct,averageDps:player.dps?.avg});

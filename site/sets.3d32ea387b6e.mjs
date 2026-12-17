@@ -66,7 +66,7 @@ export function setLibrary(storage) {
   function remove(profile,id){
     const ids=list(profile),index=ids.indexOf(id);
     if(index<0||read(prefix+id)?.settings?.profile!==profile)return undefined;
-    for(const key of [prefix+id,wishlistKey(id)]){
+    for(const key of [prefix+id,wishlistKey(id),simOptionsKey(id)]){
       try {
         storage?.removeItem(key);
         unsaved.delete(key);
@@ -131,9 +131,35 @@ export function setLibrary(storage) {
     const entries=weightPresets(profile);
     write(weightPresetsKey(profile),entries.filter(entry=>entry.id!==id));
   }
+  const simOptionsKey=id=>prefix+"simulation:"+id;
+  const simPresetsKey=spec=>prefix+"simulation-presets:"+spec;
+  function simOptions(id,spec){return read(simOptionsKey(id))?.[spec];}
+  function saveSimOptions(profile,id,spec,options){
+    if(!list(profile).includes(id))return false;
+    const all=read(simOptionsKey(id))??{};
+    if(options)all[spec]=options;
+    else delete all[spec];
+    write(simOptionsKey(id),all);
+    return true;
+  }
+  function simPresets(spec){
+    const entries=read(simPresetsKey(spec));
+    return Array.isArray(entries)?entries.filter(preset=>typeof preset?.name==="string"&&preset.options):[];
+  }
+  function saveSimPreset(spec,name,options){
+    const entries=simPresets(spec),label=name.trim().slice(0,60);
+    if(!label)return null;
+    const index=entries.findIndex(entry=>entry.name.toLowerCase()===label.toLowerCase());
+    const preset={name:label,options};
+    if(index<0)entries.push(preset);
+    else entries[index]=preset;
+    write(simPresetsKey(spec),entries);
+    return preset;
+  }
   return {
     list, create, remove, wishlist, updateWishlist, wishlistKey,
     weightPresets,saveWeightPreset,removeWeightPreset,weightPresetsKey,
+    simOptions,saveSimOptions,simPresets,saveSimPreset,
     hasUnsaved: () => unsaved.size>0,
     get: id => read(prefix + id),
     put(id,build){

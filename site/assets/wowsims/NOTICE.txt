@@ -8,6 +8,7 @@ sim-data contains the SimDatabase fields and item records from that build's
 main and leftover databases.
 sim-presets contains the class/spec talents, rotations, and encounter presets
 used for Gear Monkey's WoWSims weight runs, with reference gear and bonuses removed.
+sim-advanced contains talent trees, action names and consumable options from the same WoWSims build.
 
 The matching Go runtime shim is distributed under the Go license.
 Source and license: https://github.com/golang/go
