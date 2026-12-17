@@ -1,5 +1,5 @@
-import {simulationSetup} from "./simulation.97b31971a380.mjs";
-import {wowSimsSettingsLink} from "./sets.97b31971a380.mjs";
+import {simulationSetup} from "./simulation.ed4771dad594.mjs";
+import {wowSimsSettingsLink} from "./sets.ed4771dad594.mjs";
 
 const apiVersion=4;
 const textEncoder=new TextEncoder();
@@ -47,8 +47,8 @@ export function encodeSimSettings(schema,value){
  return Uint8Array.from(message("IndividualSimSettings",value));
 }
 
-export function comparisonSettings(input,presets,consumables){
- const {raid,encounter}=simulationSetup(input,presets,consumables);
+export function comparisonSettings(input,presets,consumables,onUseTrinkets){
+ const {raid,encounter}=simulationSetup(input,presets,consumables,onUseTrinkets);
  const party=raid.parties[0],player=party.players[0];
  delete player.database;
  player.apiVersion=apiVersion;
@@ -57,7 +57,7 @@ export function comparisonSettings(input,presets,consumables){
   ...(input.role==="healer"?{healingSettings:{groupSize:(raid.targetDummies??0)+1}}:{})};
 }
 
-export function simulationComparisonLink(input,className,presets,schema,consumables){
- const settings=encodeSimSettings(schema,comparisonSettings(input,presets,consumables));
+export function simulationComparisonLink(input,className,presets,schema,consumables,onUseTrinkets){
+ const settings=encodeSimSettings(schema,comparisonSettings(input,presets,consumables,onUseTrinkets));
  return wowSimsSettingsLink(input.preset,className,settings,"gtrcmxe");
 }

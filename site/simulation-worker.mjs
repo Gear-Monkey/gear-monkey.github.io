@@ -1,24 +1,26 @@
-import {simulationCacheBuild,simulationRequest,simulationSummary,simulationVersion} from "./simulation.97b31971a380.mjs";
-import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.97b31971a380.mjs";
+import {simulationCacheBuild,simulationRequest,simulationSummary,simulationVersion} from "./simulation.ed4771dad594.mjs";
+import {runPrecisionBlocks,simulationBlock} from "./simulation-precision.ed4771dad594.mjs";
 
 const workerUrl=new URL(import.meta.url);
 const retry=workerUrl.searchParams.get("retry");
 
+function assetUrl(file){
+ const url=new URL("./assets/wowsims/"+file,import.meta.url);
+ url.searchParams.set("build",simulationCacheBuild??simulationVersion);
+ if(retry)url.searchParams.set("retry",retry);
+ return url;
+}
+
 async function asset(name){
  const file=name==="sim-presets"?"sim-presets.json.gz":
   name+"-"+simulationVersion+(name==="engine"?".wasm":".json")+".gz";
- const url=new URL("./assets/wowsims/"+file,import.meta.url);
- if(name==="sim-presets")url.searchParams.set("version",simulationVersion);
- if(retry)url.searchParams.set("retry",retry);
- const response=await fetch(url);
+ const response=await fetch(assetUrl(file));
  if(!response.ok)throw new Error("Could not load the WoWSims "+name+" (HTTP "+response.status+").");
  return new Response(response.body.pipeThrough(new DecompressionStream("gzip")));
 }
 
 async function startEngine(module){
- const runtime=new URL("./assets/wowsims/wasm_exec-"+simulationVersion+".js",import.meta.url);
- if(retry)runtime.searchParams.set("retry",retry);
- await import(runtime.href);
+ await import(assetUrl("wasm_exec-"+simulationVersion+".js").href);
  const go=new globalThis.Go();
  const instance=await WebAssembly.instantiate(module,go.importObject);
  const ready=Promise.withResolvers();

@@ -1,8 +1,9 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.97b31971a380.mjs";
-import {rogueProcDps} from "./rogue-procs.97b31971a380.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.97b31971a380.mjs";
-import {trinketGuides} from "./guide-data.97b31971a380.mjs";
-import {hunterPreset} from "./hunter-talents.97b31971a380.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.ed4771dad594.mjs";
+import {rogueProcDps} from "./rogue-procs.ed4771dad594.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.ed4771dad594.mjs";
+import {trinketGuides} from "./guide-data.ed4771dad594.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.ed4771dad594.mjs";
+import {hunterPreset} from "./hunter-talents.ed4771dad594.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -950,7 +951,8 @@ function scoreEquipment(p,f,items,itemValue=(item,weapon,slot)=>passiveItemValue
  }
  // Passive stats already contribute through passive and caps above.
  // The per-effect points are a breakdown for display only.
- return {stats:s,healing,abilityEP,effects,score:passive+procValue+abilityEP+skills+caps};
+ const trinketEP=trinketEffectValue(equipped.filter(item=>item.slot==="Trinket"),p,f);
+ return {stats:s,healing,abilityEP,effects,trinketEP,score:passive+procValue+abilityEP+skills+caps+trinketEP};
 }
 // Compress same-slot options by capped hit/expertise and cross-slot uniqueness before
 // dynamic programming. For the same state only the best additive score can win.
@@ -975,6 +977,8 @@ export function lockedItemAllowed(item,p,f,now=Date.now()){
 export function equipmentGroup(item,p,f,now=Date.now()){
  if(!item)return null;
  if(item.uniqueGroup)return item.uniqueGroup;
+ const unique=item.slot==="Trinket"?trinketEquipmentGroup(item):null;
+ if(unique)return unique;
  if(/\bUnique(?:-Equipped)?\b(?=\s|:|$)/i.test((item.tooltip||"").split("\n").slice(1).join("\n")))return String(item.id);
  const routes=item.routes||[];
  if(routes.length&&!routes.some(r=>r.type!=="Quest"&&lockedItemAllowed({...item,routes:[r]},p,f,now)))return String(item.id);
@@ -1084,7 +1088,8 @@ export function createEquipPlanner(p,f,items,activeIndex=null,now=Date.now(),loc
    const defenseDelta=prioritizeDefense?Math.min(targetDefense,n(after.stats,"def"))-Math.min(targetDefense,n(before.stats,"def")):0;
    const status=other!==undefined?(current[other].id===item.id?"move":"replace"):copies&&!group?"duplicate":"equip";
    const reason=other!==undefined?(status==="move"?"Move "+item.name+" to the selected slot.":"Replace conflicting "+current[other].name+".")+(old?" Swap the current slot item to the other slot.":""):(status==="duplicate"?"Equip another copy of this non-unique item.":"Equip in "+item.slot+".");
-   if(!best||defenseDelta>best.defenseDelta||defenseDelta===best.defenseDelta&&value>best.value)best={value,defenseDelta,index:j,picks:next,status,reason,effects:after.effects};
+   if(!best||defenseDelta>best.defenseDelta||defenseDelta===best.defenseDelta&&value>best.value)best={value,defenseDelta,index:j,picks:next,status,reason,effects:after.effects,
+    trinketDelta:after.trinketEP-before.trinketEP};
   }
   return best||fail(blockedReason||"No compatible slot is available.");
  };
@@ -1244,6 +1249,7 @@ export function optimize(items,p,f,now=Date.now(),fixedItems=[],excludedIds=[]){
     if(v.cross)groups.push(v.cross);
     h+=v.h;e+=v.e;d+=v.d;m+=v.m;o+=v.o;b+=v.b;priority+=v.priority;guide+=v.guide;
    }
+   if(slot==="Trinket")b+=trinketEffectValue(chosen,p,f);
    groups.sort();
    if((classHands[p.className]?.twoHandWeapons||p.twoHandWeapons)&&chosen.length&&(slot===offSlot||chosen.some(i=>i.slot==="Two-Hand")))groups.push("reserved:offhand");
    h=Math.min(H,h);e=Math.min(E,e);d=Math.min(D,d);
