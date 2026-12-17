@@ -1,11 +1,11 @@
-import {createNode as node} from "./ui.e098edf96617.mjs";
-import {simulationCacheBuild,simulationVersion} from "./simulation.e098edf96617.mjs";
-import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.e098edf96617.mjs";
-import {simulationTalentEditor} from "./simulation-talent-editor.e098edf96617.mjs";
-import {simulationConsumablesEditor} from "./simulation-consumables-editor.e098edf96617.mjs";
-import {simulationAuraEditor} from "./simulation-aura-editor.e098edf96617.mjs";
-import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.e098edf96617.mjs";
-import {simTimeline} from "./simulation-details.e098edf96617.mjs";
+import {createNode as node} from "./ui.97b31971a380.mjs";
+import {simulationCacheBuild,simulationVersion} from "./simulation.97b31971a380.mjs";
+import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.97b31971a380.mjs";
+import {simulationTalentEditor} from "./simulation-talent-editor.97b31971a380.mjs";
+import {simulationConsumablesEditor} from "./simulation-consumables-editor.97b31971a380.mjs";
+import {simulationAuraEditor} from "./simulation-aura-editor.97b31971a380.mjs";
+import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.97b31971a380.mjs";
+import {simTimeline} from "./simulation-details.97b31971a380.mjs";
 
 const tabs=["Encounter","Talents","Consumables","Buffs","Debuffs","Rotation","Detailed results"];
 const resultsIndex=tabs.indexOf("Detailed results");
@@ -15,7 +15,7 @@ const number=new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
 const pretty=value=>String(value??"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,char=>char.toUpperCase());
 const fmt=value=>number.format(value);
 let dataPromise;
-function simEditorData(){
+export function simEditorData(){
  const load=async file=>{
   const url=new URL("./assets/wowsims/"+file,import.meta.url);
   url.searchParams.set("build",simulationCacheBuild??simulationVersion);

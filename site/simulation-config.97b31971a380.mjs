@@ -8,6 +8,11 @@ export const simTargetLimit=20;
 export const simDurationLimit=3600;
 export const simTalentLimit=51;
 export const simRotationLimit=128000;
+const outsideEncounter=new Set([17348,17349,17351,17352,276145]);
+export function simItemAvailable(id,neck){
+ // Battleground draughts and the quest signal are unavailable here. Lily Root needs Lei of Lilies.
+ return !outsideEncounter.has(id)&&(id!==14894||neck===1315);
+}
 export const simConsumeFields=[
  ["resourcePotId","Resource potion",1,1],["defensivePotId","Defensive potion",1,2],["offensivePotId","Offensive potion",1,3],
  ["flaskId","Flask",2],["foodId","Food",3],["conjuredId","Primary utility item",12],["explosiveId","Primary explosive",5],

@@ -1,12 +1,12 @@
-import {wowSimsItems} from "./sets.e098edf96617.mjs";
-import {wowSimsRelease} from "./simulation-release.e098edf96617.mjs";
-import {simulationResultCache} from "./simulation-cache.e098edf96617.mjs";
-import {applySimConfig} from "./simulation-config.e098edf96617.mjs";
-import {collectSimDetails} from "./simulation-details.e098edf96617.mjs";
+import {wowSimsItems} from "./sets.97b31971a380.mjs";
+import {wowSimsRelease} from "./simulation-release.97b31971a380.mjs";
+import {simulationResultCache} from "./simulation-cache.97b31971a380.mjs";
+import {applySimConfig,simItemAvailable} from "./simulation-config.97b31971a380.mjs";
+import {collectSimDetails} from "./simulation-details.97b31971a380.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationTargetErrorPct=0.1;
-export const simulationCacheBuild="d7b6d53cf1114c03961f984a1eda53e7dfdbb4f10f8533e879364fd3a1734a72";
+export const simulationCacheBuild="6d2937040a92344f21eae2197fea9ccae5fd853d0e0f1a4464a0123745c04ccb";
 const simulationMaxIterations=100_000;
 const precisionMetrics={tank:"PrecisionMetricTps",healer:"PrecisionMetricHps"};
 const partyBuffItems={darkspear:[12802]};
@@ -16,8 +16,41 @@ const races={
  Undead:"RaceUndead",Tauren:"RaceTauren",Troll:"RaceTroll",
  "High Order Skyborne":"RaceHighOrderSkyborne","Windshaper Skyborne":"RaceWindshaperSkyborne"
 };
+// WoWSims' proto IDs, also used in consumable class, race and skill requirements.
+const classIds={ClassWarrior:1,ClassPaladin:2,ClassHunter:3,ClassRogue:4,ClassPriest:5,ClassShaman:7,ClassMage:8,ClassWarlock:9,ClassDruid:11};
+const raceIds=["RaceUnknown","RaceBloodElf","RaceDwarf","RaceGnome","RaceHuman","RaceNightElf","RaceOrc","RaceTauren",
+ "RaceTroll","RaceUndead","RaceHighOrderSkyborne","RaceWindshaperSkyborne"];
+const professionIds=["ProfessionUnknown","Alchemy","Blacksmithing","Enchanting","Engineering","Herbalism","Inscription",null,"Leatherworking","Mining","Skinning","Tailoring"];
+const rotationConsumableFields={1:["potions","resourcePotId","defensivePotId","offensivePotId"],12:["conjuredItems","conjuredId"]};
+
+function addRotationConsumables(player,items){
+ const referenced=new Set();
+ function collect(node){
+  if(!node||typeof node!=="object"||node.hide===true)return;
+  if(Number.isSafeInteger(node.itemId))referenced.add(node.itemId);
+  Object.values(node).forEach(collect);
+ }
+ collect(player.rotation);
+ if(!referenced.size)return;
+ const classId=classIds[player.class]??player.class,raceId=typeof player.race==="string"?raceIds.indexOf(player.race):player.race;
+ const skills=new Map([1,2].map(index=>{
+  const profession=player["profession"+index];
+  return [typeof profession==="string"?professionIds.indexOf(profession):profession,player["prof"+index+"Rank"]||300];
+ }));
+ for(const item of items){
+  const fields=rotationConsumableFields[item.type];
+  if(!fields||!referenced.has(item.id)||item.classAllowlist?.length&&!item.classAllowlist.includes(classId)||
+   item.raceAllowlist?.length&&!item.raceAllowlist.includes(raceId)||item.requiredProfession&&(skills.get(item.requiredProfession)??0)<(item.reqProfRank||1))continue;
+  if(!simItemAvailable(item.id,player.equipment.items[1]?.id))continue;
+  const consumes=player.consumables??={};
+  if(fields.some(key=>[consumes[key]].flat().includes(item.id)))continue;
+  // The upstream UI registers legal alternatives so explicit item casts in an APL can resolve.
+  (consumes[fields[0]]??=[]).push(item.id);
+ }
+}
 
 export function simPresetId(settings){
+ if(settings.profile==="warrior-fury"&&settings.twoHandMode)return "warrior-fury-2h";
  return settings.profile==="rogue-daggers"&&settings.rogueMode==="sub"?"rogue-sub":settings.profile;
 }
 
@@ -26,15 +59,27 @@ export function simulationInput(settings,profile,picks,pendingIds,custom,allowEm
   throw new Error("WoWSims has a gear planner for Restoration Druid. Its healing simulator is unavailable.");
  }
  return {
-  preset:simPresetId(settings),role:profile.role,race:races[settings.race],custom,
+  preset:simPresetId(settings),role:profile.role,race:races[settings.race],front:settings.front,custom,
   items:wowSimsItems(profile,picks,pendingIds,allowEmpty),
   names:Object.fromEntries(picks.filter(Boolean).map(item=>[item.baseItemId??item.id,item.name]))
  };
 }
 
-export function simulationRequest(input,presets,database,iterations){
+export function simulationSetup(input,presets,consumables=[]){
  const preset=presets[input.preset];
  if(!preset||!input.race)throw new Error("This character has no WoWSims simulation preset.");
+ const {raid,encounter}=structuredClone(preset);
+ applySimConfig(raid,encounter,input.custom);
+ const player=raid.parties[0].players[0];
+ player.race=input.race;
+ if(typeof input.front==="boolean")player.inFrontOfTarget=input.front;
+ player.equipment={items:input.items};
+ addRotationConsumables(player,consumables);
+ return {raid,encounter};
+}
+
+export function simulationRequest(input,presets,database,iterations){
+ const {raid,encounter}=simulationSetup(input,presets,database.consumables);
  const itemIds=[...new Set(input.items.flatMap(item=>item.id?[item.id]:[]))];
  const itemsById=new Map(database.items.map(item=>[item.id,item]));
  const missing=itemIds.filter(id=>!itemsById.has(id));
@@ -45,8 +90,6 @@ export function simulationRequest(input,presets,database,iterations){
  const randomSuffixes=database.randomSuffixes.filter(suffix=>suffixIds.has(suffix.id));
  if(randomSuffixes.length!==suffixIds.size)throw new Error("This WoWSims build is missing an equipped item's random suffix.");
 
- const {raid,encounter}=structuredClone(preset);
- applySimConfig(raid,encounter,input.custom);
  const party=raid.parties[0],player=party.players[0];
  const carriedItems=new Set(itemIds);
  for(const [effects,items] of [[party.buffs,partyBuffItems],[raid.debuffs,debuffItems]]){
@@ -54,9 +97,6 @@ export function simulationRequest(input,presets,database,iterations){
    if(itemsById.has(id))carriedItems.add(id);
   }
  }
- // Only the active set supplies gear. The preset supplies talents, rotation and raid setup.
- player.race=input.race;
- player.equipment={items:input.items};
  player.database={
   items:[...carriedItems].map(id=>itemsById.get(id)),randomSuffixes,
   itemEffectRandPropPoints:database.itemEffectRandPropPoints,
@@ -95,7 +135,7 @@ export function simulationSummary(result,request,role){
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.e098edf96617.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.97b31971a380.mjs",import.meta.url);
 let activeCacheBuild=simulationCacheBuild;
 const resultCache=new Map();
 const diskResults=simulationResultCache();
@@ -128,7 +168,7 @@ function rememberResult(key,result){
 
 export async function runSetSimulation(input,{signal,onRunning,onRetry,onProgress}){
  signal.throwIfAborted();
- const key=JSON.stringify([input.preset,input.role,input.race,input.items,input.custom]);
+ const key=JSON.stringify([input.preset,input.role,input.race,input.front,input.items,input.custom]);
  const cached=resultCache.get(key)??await diskResults.read(activeCacheBuild,key);
  signal.throwIfAborted();
  if(cached){

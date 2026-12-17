@@ -6,9 +6,9 @@ simulation-release.mjs records the exact source and Pages commits, Go version, a
 The engine archive is the upstream build's lib.wasm.gz.
 sim-data contains the SimDatabase fields and item records from that build's
 main and leftover databases.
-sim-presets contains the class/spec talents, rotations, and encounter presets
-used for Gear Monkey's WoWSims weight runs, with reference gear and bonuses removed.
-sim-advanced contains talent trees, action names and consumable options from the same WoWSims build.
+sim-presets contains class/spec talents, rotations, consumables, and encounter presets
+from WoWSims. The inline sim and comparison link substitute the active gear set.
+sim-advanced contains talent trees, action names, consumables, and comparison link fields from the same WoWSims engine build.
 
 The matching Go runtime shim is distributed under the Go license.
 Source and license: https://github.com/golang/go

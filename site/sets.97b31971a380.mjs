@@ -220,8 +220,8 @@ export function wowSimsExport(profile,picks,pendingIds=null){
 // WoWSims groups several planner specs on the same simulator page.
 const wowSimsPages={
  "paladin-ret":"retribution","paladin-shock":"retribution","paladin-prot":"protection","paladin-holy":"holy",
- "warrior-arms":"dps","warrior-fury":"dps","warrior-prot":"protection",
- "rogue-swords":"dps","rogue-daggers":"dps",
+ "warrior-arms":"dps","warrior-fury":"dps","warrior-fury-2h":"dps","warrior-prot":"protection",
+ "rogue-swords":"dps","rogue-daggers":"dps","rogue-sub":"dps",
  "shaman-ele":"elemental","shaman-enh":"enhancement","shaman-resto":"restoration",
  "hunter-bm":"dps","hunter-mm":"dps","hunter-surv":"dps",
  "druid-balance":"balance","druid-feral-cat":"feralcat","druid-feral-bear":"feralbear","druid-resto":"restoration",
@@ -255,11 +255,18 @@ export function wowSimsLink(profileId,profile,picks,pendingIds=null){
  ]));
  const player=[...intField(54,wowSimsApiVersion),...intField(2,classId),...messageField(3,equipment)];
  const settings=Uint8Array.from([...intField(15,wowSimsApiVersion),...messageField(3,player)]);
+ return wowSimsSettingsLink(profileId,profile.className,settings,"g");
+}
+
+export async function wowSimsSettingsLink(profileId,className,settings,categories){
+ const page=wowSimsPages[profileId];
+ if(!page)throw new Error("WoWSims has no simulator page for this spec.");
  const compressed=new Blob([settings]).stream().pipeThrough(new CompressionStream("deflate"));
- return new Response(compressed).arrayBuffer().then(buffer=>{
-  const url=new URL("https://www.wowsims.com/forever/"+profile.className.toLowerCase()+"/"+page+"/");
-  url.searchParams.set("i","g"); // Import the Gear category only.
-  url.hash=btoa(String.fromCharCode(...new Uint8Array(buffer)));
-  return url.href;
- });
+ const bytes=new Uint8Array(await new Response(compressed).arrayBuffer());
+ let hash="";
+ for(let offset=0;offset<bytes.length;offset+=0x8000)hash+=String.fromCharCode(...bytes.subarray(offset,offset+0x8000));
+ const url=new URL("https://www.wowsims.com/forever/"+className.toLowerCase()+"/"+page+"/");
+ url.searchParams.set("i",categories);
+ url.hash=btoa(hash);
+ return url.href;
 }

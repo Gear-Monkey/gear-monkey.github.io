@@ -1,7 +1,7 @@
-import {createNode as node} from "./ui.e098edf96617.mjs";
-import {editorButton as button,simHoverTooltip,simIcon} from "./simulation-editor-controls.e098edf96617.mjs";
-import {simConsumeFields,simConsumeOptions} from "./simulation-config.e098edf96617.mjs";
-import {orderSimConsumables} from "./simulation-consumable-order.e098edf96617.mjs";
+import {createNode as node} from "./ui.97b31971a380.mjs";
+import {editorButton as button,simHoverTooltip,simIcon} from "./simulation-editor-controls.97b31971a380.mjs";
+import {simConsumeFields,simConsumeOptions,simItemAvailable} from "./simulation-config.97b31971a380.mjs";
+import {orderSimConsumables} from "./simulation-consumable-order.97b31971a380.mjs";
 
 const sections=[
  ["Potions",4,["resourcePotId","defensivePotId","offensivePotId","potions"]],
@@ -30,8 +30,6 @@ function readItemTooltip(id){
 }
 
 const qualities=["#aaa","#fff","#1eff00","#62a9ff","#c184f4","#ff9a36","#e6cc80"];
-// The draughts require a battleground. The runeshard signals a quest NPC.
-const unavailableInEncounter=new Set([17348,17349,17351,17352,276145]);
 const localLines=info=>{
  if(!info)return [];
  return [info.level&&"Item Level "+info.level,({1:"Binds when picked up",2:"Binds when equipped",3:"Binds when used"})[info.bind],
@@ -121,7 +119,7 @@ export function simulationConsumablesEditor({metadata,player,classId,race,value,
   refreshTooltip();
  }
  function allowed(item,key){
-  if(unavailableInEncounter.has(item.id)||item.id===14894&&equipment?.neck!==1315)return false;
+  if(!simItemAvailable(item.id,equipment?.neck))return false;
   if((item.tooltip?.requiredLevel??0)>60)return false;
   if(item.requiredProfession&&(ranks.get(item.requiredProfession)??0)<(item.reqProfRank||1))return false;
   if(item.raceAllowlist?.length&&!item.raceAllowlist.includes(raceId))return false;

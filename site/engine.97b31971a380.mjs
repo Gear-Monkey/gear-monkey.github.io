@@ -1,8 +1,8 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.e098edf96617.mjs";
-import {rogueProcDps} from "./rogue-procs.e098edf96617.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.e098edf96617.mjs";
-import {trinketGuides} from "./guide-data.e098edf96617.mjs";
-import {hunterPreset} from "./hunter-talents.e098edf96617.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.97b31971a380.mjs";
+import {rogueProcDps} from "./rogue-procs.97b31971a380.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed} from "./catalog.97b31971a380.mjs";
+import {trinketGuides} from "./guide-data.97b31971a380.mjs";
+import {hunterPreset} from "./hunter-talents.97b31971a380.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -498,7 +498,9 @@ export function supportsDefenseCapMode(p){return p.role==="tank";}
 export function defenseCapMode(p,f){return supportsDefenseCapMode(p)&&f?.defenseCapMode===true;}
 export function supportsTwoHandMode(p){return !!(p.preferTwoHand||p.twoHandOption);}
 export function allowsWeaponMode(i,p,f){
- return !supportsTwoHandMode(p)||!f.twoHandMode||!["Off Hand","One-Hand","Main Hand"].includes(i.slot);
+ if(!supportsTwoHandMode(p))return true;
+ if(f.twoHandMode)return !["Off Hand","One-Hand","Main Hand"].includes(i.slot);
+ return !(p.className==="Warrior"&&p.dualWield&&i.slot==="Two-Hand");
 }
 export function defaults(profile=PROFILES["paladin-ret"]){
   return {profile:Object.keys(PROFILES).find(id=>PROFILES[id]===profile)||"paladin-ret",race:Object.keys(profile.races)[0],talent:profile.defaultTalent??profile.talent.max,extraHit:0,rank:8,rep:3,hitMode:"raid",tankPreset:tankPreset(profile),bonusDefense:profile.defaultBonusDefense??0,excludeBlockFromAvoidance:false,...(supportsDefenseCapMode(profile)?{defenseCapMode:false}:{}),
