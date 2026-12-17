@@ -1,4 +1,4 @@
-import {createNode as node,itemTooltipPosition} from "./ui.cfdf4b67ea57.mjs";
+import {createNode as node,itemTooltipPosition} from "./ui.bcb04cb49a6c.mjs";
 
 export const editorButton=(text,onClick,props={})=>node("button",{type:"button",text,onClick,...props});
 export const editorField=(id,label,input)=>node("div",{class:"sim-adv-field"},[node("label",{for:id,text:label}),input]);
