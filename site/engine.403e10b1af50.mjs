@@ -1,10 +1,11 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.36816b4fbd98.mjs";
-import {rogueProcDps} from "./rogue-procs.36816b4fbd98.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.36816b4fbd98.mjs";
-import {trinketGuides} from "./guide-data.36816b4fbd98.mjs";
-import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.36816b4fbd98.mjs";
-import {hunterPreset} from "./hunter-talents.36816b4fbd98.mjs";
-import {withEnchant} from "./enchants.36816b4fbd98.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.403e10b1af50.mjs";
+import {rogueProcDps} from "./rogue-procs.403e10b1af50.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.403e10b1af50.mjs";
+import {trinketGuides} from "./guide-data.403e10b1af50.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.403e10b1af50.mjs";
+import {hunterPreset} from "./hunter-talents.403e10b1af50.mjs";
+import {withEnchant} from "./enchants.403e10b1af50.mjs";
+import {enchantProcEstimate} from "./enchant-effects.403e10b1af50.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -301,7 +302,7 @@ export function healerMetrics(profile,settings,stats){
  const spirit=Math.floor((baseSpirit+spiritOffset+n(stats,"spirit"))*(human?1.1:1));
  const crit=baseCrit+intellect*critPerIntellect+Number(human)+n(stats,"crit")+n(stats,"spellCrit");
  const spiritRegen=Math.min(spirit,50)*1.25+Math.max(spirit-50,0)*.625;
- return {crit,mp5:n(stats,"mp5"),spiritRegen};
+ return {crit,mp5:n(stats,"mp5"),spiritRegen,spirit};
 }
 // Passive power on the item, not a conversion of EP into actual combat stats.
 export function itemPowerBreakdown(p,f,item){
@@ -937,6 +938,21 @@ export function previewSetEffects(p,f,items,item,baseline){
 }
 export function score(p,f,items){
  return scoreEquipment(profileWithWeights(p,f),f,items.map(generalUseItem));
+}
+export function rankEnchantOptions(p,f,items,index,options){
+ const profile=profileWithWeights(p,f);
+ const gear=items.map(generalUseItem);
+ const enchants=[...(f.enchants??[])];
+ const context={...f,enchants};
+ enchants[index]=null;
+ const baseline=scoreEquipment(profile,context,gear);
+ const spirit=profile.role==="healer"?healerMetrics(profile,f,baseline.stats).spirit:0;
+ return options.map(enchant=>{
+  enchants[index]=enchant.effectId;
+  const staticEP=scoreEquipment(profile,context,gear).score-baseline.score;
+  const effect=enchantProcEstimate(enchant,gear[index],p.slots[index],profile,f,spirit);
+  return {enchant,ep:staticEP+effect.points,staticEP,effect};
+ }).sort((a,b)=>b.ep-a.ep||a.enchant.name.localeCompare(b.enchant.name)||a.enchant.description.localeCompare(b.enchant.description));
 }
 function scoreEquipment(p,f,items,itemValue=(item,weapon,slot)=>passiveItemValue(p,item,weapon,slot,f),readEffects){
  if(f.enchants?.length)items=items.map((item,index)=>withEnchant(item,p,f.enchants[index]));

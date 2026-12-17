@@ -360,7 +360,7 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .enchant-field{display:grid;gap:5px;min-width:0}
 #enchant-choice-label{font-size:.8rem;color:var(--muted)}
 #enchant-choice{max-height:min(17rem,38dvh);overflow:auto;scrollbar-gutter:stable;border:1px solid var(--line);border-radius:3px;background:#161c1d}
-.enchant-option.itemrow{grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:6px 8px;cursor:pointer}
+.enchant-option.itemrow{grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:8px;margin:0;padding:6px 8px;cursor:pointer}
 .enchant-option:first-child{border-top:0}
 .enchant-option:has(input:checked){background:#342c21;box-shadow:inset 2px 0 var(--gold)}
 .enchant-option:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:-2px}
@@ -370,6 +370,8 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .enchant-option-info :is(strong,small){display:block}
 .enchant-option-info .itemname{color:var(--gold);font-size:.82rem}
 .enchant-option-info .source{margin:2px 0 0}
+.enchant-option-ep{color:var(--muted);font-size:.73rem;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.enchant-option-ep.positive{color:var(--green)}
 .enchant-option input{margin:0;accent-color:var(--gold)}
 .enchant-preview{display:grid;gap:5px;align-content:start;min-height:5rem;padding:10px 12px;border:1px solid var(--line);border-inline-start:2px solid var(--gold);border-radius:3px;background:#161c1d;overflow-wrap:anywhere}
 #enchant-effect{color:var(--gold)}
@@ -556,7 +558,7 @@ try {
      <strong id="enchant-effect" aria-live="polite"></strong>
      <p id="enchant-description"></p>
      <p id="enchant-source" class="source"></p>
-     <p id="enchant-proc-note" class="source" hidden>Sim DPS includes supported enchant procs.</p>
+     <p id="enchant-proc-note" class="source" hidden></p>
     </div>
    </div>
   </div>
@@ -640,4 +642,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.36816b4fbd98.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.403e10b1af50.mjs"></script></body></html>

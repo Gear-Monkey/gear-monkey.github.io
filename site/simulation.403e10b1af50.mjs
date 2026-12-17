@@ -1,8 +1,8 @@
-import {wowSimsItems} from "./sets.36816b4fbd98.mjs";
-import {wowSimsRelease} from "./simulation-release.36816b4fbd98.mjs";
-import {simulationResultCache} from "./simulation-cache.36816b4fbd98.mjs";
-import {applySimConfig,simItemAvailable} from "./simulation-config.36816b4fbd98.mjs";
-import {collectSimDetails} from "./simulation-details.36816b4fbd98.mjs";
+import {wowSimsItems} from "./sets.403e10b1af50.mjs";
+import {wowSimsRelease} from "./simulation-release.403e10b1af50.mjs";
+import {simulationResultCache} from "./simulation-cache.403e10b1af50.mjs";
+import {applySimConfig,simItemAvailable} from "./simulation-config.403e10b1af50.mjs";
+import {collectSimDetails} from "./simulation-details.403e10b1af50.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationTargetErrorPct=0.1;
@@ -157,7 +157,7 @@ export function simulationSummary(result,request,role){
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.36816b4fbd98.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.403e10b1af50.mjs",import.meta.url);
 let activeCacheBuild=simulationCacheBuild;
 const resultCache=new Map();
 const diskResults=simulationResultCache();
