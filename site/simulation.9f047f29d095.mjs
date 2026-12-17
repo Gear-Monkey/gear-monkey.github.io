@@ -1,6 +1,7 @@
-import {wowSimsItems} from "./sets.e5604552109c.mjs";
+import {wowSimsItems} from "./sets.9f047f29d095.mjs";
+import {wowSimsRelease} from "./simulation-release.9f047f29d095.mjs";
 
-export const simulationVersion="v1.0.81";
+export const simulationVersion=wowSimsRelease.version;
 export const simulationIterations=300;
 const races={
  Human:"RaceHuman",Dwarf:"RaceDwarf","Night Elf":"RaceNightElf",Gnome:"RaceGnome",Orc:"RaceOrc",
@@ -68,7 +69,7 @@ export function simulationSummary(result,request,role){
 export function runSetSimulation(input,{signal,onRunning}){
  return new Promise((resolve,reject)=>{
   signal.throwIfAborted();
-  const worker=new Worker(new URL("./simulation-worker.e5604552109c.mjs",import.meta.url),{type:"module"});
+  const worker=new Worker(new URL("./simulation-worker.9f047f29d095.mjs",import.meta.url),{type:"module"});
   const timer=setTimeout(()=>finish(reject,new Error("WoWSims timed out. Try running the set again.")),75000);
   const abort=()=>finish(reject,signal.reason);
   function finish(callback,value){

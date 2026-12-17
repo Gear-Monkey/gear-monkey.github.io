@@ -1,13 +1,13 @@
-WoWSims Forever v1.0.81
-Source and MIT license: https://github.com/wowsims/forever/tree/3889c9aa527ca6f21df97595e768053731debcf1
-Build assets: https://github.com/wowsims/pages-deploy/tree/1b5d1e1bafe5be314eae71c10fd197e9f29b54fa/forever
+WoWSims Forever
+Source and MIT license: https://github.com/wowsims/forever
+Published build assets: https://github.com/wowsims/pages-deploy/tree/main/forever
 
-engine-v1.0.81.wasm.gz is the upstream build's lib.wasm.gz.
-SHA-256: e21b10635d2d1ad56760f26eb6fbc9103e3a4ccd7bc9a38e43bdc138b970b0a5
+simulation-release.mjs records the exact source and Pages commits, Go version, and engine SHA-256.
+The engine archive is the upstream build's lib.wasm.gz.
 sim-data contains the SimDatabase fields and item records from that build's
 main and leftover databases.
 sim-presets contains the class/spec talents, rotations, and encounter presets
 used for Gear Monkey's WoWSims weight runs, with reference gear and bonuses removed.
 
-wasm_exec.js is Go 1.27.4's runtime shim.
-Source and license: https://github.com/golang/go/tree/go1.27.4
+The matching Go runtime shim is distributed under the Go license.
+Source and license: https://github.com/golang/go

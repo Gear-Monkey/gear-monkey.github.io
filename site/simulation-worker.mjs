@@ -1,15 +1,17 @@
-import "./assets/wowsims/wasm_exec.js";
-import {simulationRequest,simulationSummary,simulationVersion} from "./simulation.e5604552109c.mjs";
+import {simulationRequest,simulationSummary,simulationVersion} from "./simulation.9f047f29d095.mjs";
 
 async function asset(name){
- const url=new URL("./assets/wowsims/"+name+"-"+simulationVersion+(name==="engine"?".wasm":".json")+".gz",import.meta.url);
+ const file=name==="sim-presets"?"sim-presets.json.gz":
+  name+"-"+simulationVersion+(name==="engine"?".wasm":".json")+".gz";
+ const url=new URL("./assets/wowsims/"+file,import.meta.url);
  const response=await fetch(url);
  if(!response.ok)throw new Error("Could not load the WoWSims "+name+" (HTTP "+response.status+").");
  return new Response(response.body.pipeThrough(new DecompressionStream("gzip")));
 }
 
 async function startEngine(){
- const data=await asset("engine");
+ const runtime=new URL("./assets/wowsims/wasm_exec-"+simulationVersion+".js",import.meta.url);
+ const [data]=await Promise.all([asset("engine"),import(runtime.href)]);
  const go=new globalThis.Go();
  const {instance}=await WebAssembly.instantiate(await data.arrayBuffer(),go.importObject);
  const ready=Promise.withResolvers();
