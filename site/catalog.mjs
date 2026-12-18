@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.ca3a00d54c7c.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.9d297baebe30.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){
@@ -431,8 +431,7 @@ function tierOneTurnIn(i){
  if(!group)return null;
  const id=turnIn[group];
  return {id,name:"Corrupted "+turnIn.piece+" of the "+group,quest:turnIn.quest,zone:turnIn.zone,
-  evidence:"https://www.wowhead.com/forever/item="+id,questEvidence:"https://wowforeverraid.com/tier-tokens",
-  raidTBD:!tierOneTokens[i.slot]};
+  evidence:"https://www.wowhead.com/forever/item="+id,questEvidence:"https://wowforeverraid.com/tier-tokens"};
 }
 function tierOneRoutes(i,x,recipes){
  const set=tierOneSetId(x.tooltipHtml);
@@ -454,16 +453,17 @@ function tierOneRoutes(i,x,recipes){
  const turnIn=tierOneTurnIn(i);
  if(turnIn){
   i.tierOneToken=turnIn;
-  i.sourceTypes=["Raid"];
-  i.sourceLabels=[turnIn.name+" · "+turnIn.quest+" · "+turnIn.zone];
   i.evidence.push(turnIn.evidence,turnIn.questEvidence);
-  if(turnIn.raidTBD)i.acquisitionNote="Requires "+turnIn.name+". The token's drop location is unknown.";
  }
  const token=tierOneTokens[i.slot];
  if(!token)return [];
  const [raid,boss,dropEvidence]=token;
  const evidence=dropEvidence||(i.slot==="Hands"&&turnIn?turnIn.evidence:tierOneGuide);
- return [makeRoute(i,"Raid",raid+" · "+boss,{raidDependencies:[raid],boss,tokenQuest:tierOneTurnIns[i.slot].quest,classNames:i.classes,confidence:"guide",evidence})];
+ const label=raid+" · "+boss;
+ i.sourceTypes=["Raid"];
+ i.sourceLabels=[label];
+ i.bossNames=[boss];
+ return [makeRoute(i,"Raid",label,{raidDependencies:[raid],boss,tokenQuest:tierOneTurnIns[i.slot].quest,classNames:i.classes,confidence:"guide",evidence})];
 }
 
 export function normalizeAll(raw,registry=null,audit=null){

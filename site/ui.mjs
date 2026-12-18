@@ -1,4 +1,4 @@
-import {creatureBonus,parseStats,realItemIcon} from "./catalog.ca3a00d54c7c.mjs";
+import {creatureBonus,parseStats,realItemIcon} from "./catalog.9d297baebe30.mjs";
 // Prefer saved original game artwork; external access is only a fallback.
 export function itemIconCandidates(item,cached=new Set(),reviewedIcons={}){
  const base="./assets/item-icons/",urls=[],id=Number(item.baseItemId||item.id);
@@ -293,6 +293,12 @@ function bossSourceLabel(label){
  return parts.length===2&&!/^(?:trash|multiple NPCs|multiple bosses|various bosses)$/i.test(parts[1])?parts[1]+" - "+parts[0]:label;
 }
 function tooltipSourceLines(item,lines){
+ if(item.tierOneVariant==="dropped"){
+  const sources=(item.routes||[]).filter(route=>route.type==="Raid"&&route.verified&&route.boss&&route.raidDependencies?.length)
+   .map(route=>bossSourceLabel(route.label));
+  if(item.tierOneToken)sources.push(item.tierOneToken.name);
+  return {lines:lines.filter(line=>!/^(?:Dropped by|Sold by|Drop Chance|Sell Price|Quest(?: Reward)?|Reward from|Source)\s*:/i.test(line)),sources};
+ }
  const labels=item.routes?.length?item.routes:(item.sourceLabels||[]).map((label,index)=>({label,type:item.sourceTypes?.[index]}));
  const entries=labels.filter(r=>r.label).flatMap(r=>r.label.split(/(?<=\))\s+\/\s+(?=[^/]+\()/).map(label=>({type:r.type,label:label.trim(),parts:sourceParts(label)})));
  // Upstream bossNames is a list of bosses, not a parallel array of locations.
@@ -372,13 +378,6 @@ function tooltipSourceLines(item,lines){
   if(!seen.has(key)){body.push(rendered);seen.add(key);}
  }
  const remaining=sources.filter(entry=>!used.has(entry)).map(entry=>dropRoute(entry)?bossSourceLabel(entry.label):entry.label);
- const token=item.tierOneToken;
- if(token){
-  const tokenSources=token.raidTBD?[]:groupSourceLabels(remaining);
-  tokenSources.push(token.name,token.quest+" · "+token.zone,"Loren Ravenlock · Mount Hyjal");
-  if(token.raidTBD)tokenSources.push("Token drop location unknown");
-  return {lines:body,sources:tokenSources};
- }
  return {lines:body,sources:groupSourceLabels(remaining)};
 }
 

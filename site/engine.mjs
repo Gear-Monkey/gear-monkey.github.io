@@ -1,11 +1,11 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.ca3a00d54c7c.mjs";
-import {rogueProcDps} from "./rogue-procs.ca3a00d54c7c.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.ca3a00d54c7c.mjs";
-import {trinketGuides} from "./guide-data.ca3a00d54c7c.mjs";
-import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.ca3a00d54c7c.mjs";
-import {hunterPreset} from "./hunter-talents.ca3a00d54c7c.mjs";
-import {withEnchant} from "./enchants.ca3a00d54c7c.mjs";
-import {enchantProcEstimate} from "./enchant-effects.ca3a00d54c7c.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.9d297baebe30.mjs";
+import {rogueProcDps} from "./rogue-procs.9d297baebe30.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.9d297baebe30.mjs";
+import {trinketGuides} from "./guide-data.9d297baebe30.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.9d297baebe30.mjs";
+import {hunterPreset} from "./hunter-talents.9d297baebe30.mjs";
+import {withEnchant} from "./enchants.9d297baebe30.mjs";
+import {enchantProcEstimate} from "./enchant-effects.9d297baebe30.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -656,7 +656,7 @@ export function canBrowse(item,p,f){return !!item&&randomGreenAllowed(item,p.cla
 
 export function rankingPreferenceEnabled(items,p,f,now=Date.now()){
  return p.className==="Paladin"&&p.name==="Retribution"&&!items.some(i=>
-  i.tierOneToken?.raidTBD?canPlanItem(i,p,f,now):i.routes?.some(r=>r.raidDependencies?.length&&eligibility({...i,routes:[r]},p,f,now)));
+  i.routes?.some(r=>r.raidDependencies?.length&&eligibility({...i,routes:[r]},p,f,now)));
 }
 const WEAPON_SLOTS=["Two-Hand","One-Hand","Main Hand","Off Hand","Ranged"];
 export function rawStatsOnly(i,f={}){
@@ -987,15 +987,8 @@ function scoreEquipment(p,f,items,itemValue=(item,weapon,slot)=>passiveItemValue
 function ownedFilters(p,f){
  return {...f,rank:14,rep:5,raidsEnabled:true,raids:Object.keys(RAIDS),includeCraftedTierItems:true,avoidT05:false,avoidT05Bosses:false,avoidBoeWorldEpics:false,craftedMode:"include",avoidRareDungeonEpics:false,types:[...TYPES],armor:[...p.armor],quality:1,requiredStat:""};
 }
-// Manual picks and Autofill can use known glove and leg token rewards
-// with any open raid selected, without claiming a verified drop location.
-export function canPlanItem(item,p,f,now=Date.now()){
- if(!item?.tierOneToken?.raidTBD)return eligibility(item,p,f,now);
- return item.tierOne&&item.tierOneVariant==="dropped"&&["Hands","Legs"].includes(item.slot)&&
-  item.approved===false&&item.routes?.length===0&&
-  item.sourceVerification?.status!=="unavailable"&&f.raidsEnabled&&
-  f.raids.some(raid=>Object.hasOwn(RAIDS,raid)&&now>=Date.parse(RAIDS[raid]))&&canBrowse(item,p,f);
-}
+const canPlanItem=eligibility;
+export {canPlanItem};
 export function lockedItemAllowed(item,p,f,now=Date.now()){
  return canPlanItem(item,p,ownedFilters(p,f),now);
 }

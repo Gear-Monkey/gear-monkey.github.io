@@ -1,11 +1,11 @@
 // Shared by the browser, the Vercel function and its CDN response.
 export const catalogLifetime=4*60*60*1000;
-export const plannerCatalogSchema=23;
+export const plannerCatalogSchema=24;
 // Cache only public item data; no character builds or settings are written here.
-const cacheName="gm-catalog-v23-r3";
+const cacheName="gm-catalog-v"+plannerCatalogSchema;
 export function catalogCache(storage){
  const open=async()=>{try{return await (storage??globalThis.caches)?.open(cacheName);}catch{return null;}};
- const key=pid=>"/__gm_catalog_v23?profile="+encodeURIComponent(pid);
+ const key=pid=>"/__gm_catalog_v"+plannerCatalogSchema+"?profile="+encodeURIComponent(pid);
  return {
   async read(pid){try{const cache=await open(),response=await cache?.match(key(pid));return response?await response.json():null;}catch{return null;}},
   async write(pid,data){try{const cache=await open();if(cache)await cache.put(key(pid),new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json"}}));}catch{}}
@@ -16,7 +16,7 @@ export function runAutofill(payload,fallback,WorkerClass=globalThis.Worker){
  if(!WorkerClass)return Promise.resolve().then(fallback);
  return new Promise((resolve,reject)=>{
   let worker;
-  try{worker=new WorkerClass(new URL("./optimizer-worker.ca3a00d54c7c.mjs",import.meta.url),{type:"module"});}
+  try{worker=new WorkerClass(new URL("./optimizer-worker.9d297baebe30.mjs",import.meta.url),{type:"module"});}
   catch{Promise.resolve().then(fallback).then(resolve,reject);return;}
   let finished=false;
   const finish=(fn,value)=>{
