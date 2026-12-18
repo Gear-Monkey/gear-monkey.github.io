@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.4f96a28a7181.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.ca3a00d54c7c.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){
@@ -411,6 +411,7 @@ const tierOneTokens={
  Shoulder:["Hyjal Summit","Kathris the Haunted"],
  Chest:["Hyjal Summit","The Wild King"],
  Hands:["The Barrow Deeps","Ravus"],
+ Legs:["The Barrow Deeps","Sonya Darkhallow","https://foreverjournal.pro/raid/barrow-deeps"],
  Feet:["Hyjal Summit","Tracker Stillwind"]
 };
 // The turn-in quests identify the pieces independently of where the tokens drop.
@@ -460,8 +461,8 @@ function tierOneRoutes(i,x,recipes){
  }
  const token=tierOneTokens[i.slot];
  if(!token)return [];
- const [raid,boss]=token;
- const evidence=i.slot==="Hands"&&turnIn?turnIn.evidence:tierOneGuide;
+ const [raid,boss,dropEvidence]=token;
+ const evidence=dropEvidence||(i.slot==="Hands"&&turnIn?turnIn.evidence:tierOneGuide);
  return [makeRoute(i,"Raid",raid+" · "+boss,{raidDependencies:[raid],boss,tokenQuest:tierOneTurnIns[i.slot].quest,classNames:i.classes,confidence:"guide",evidence})];
 }
 
