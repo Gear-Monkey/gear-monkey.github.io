@@ -1,4 +1,4 @@
-import {defaultStatWeights,MAX_STAT_WEIGHT,supportsOptionalStatWeight,tankPreset,tierOneAbilityWeights} from "./engine.24d66692bb80.mjs";
+import {defaultStatWeights,MAX_STAT_WEIGHT,supportsOptionalStatWeight,tankPreset,tierOneAbilityWeights} from "./engine.4f96a28a7181.mjs";
 
 const FORMAT="gear-monkey-weights";
 export const MAX_WEIGHT_IMPORT_LENGTH=160000;

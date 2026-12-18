@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.24d66692bb80.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.4f96a28a7181.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){
@@ -407,16 +407,20 @@ export const tierOneSetId=html=>{
 const tierOneGuide="https://www.wowhead.com/forever/guide/season-1-tier-set-bonus-appearance-overview";
 const tierOneCraftGuide="https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards";
 const tierOneTokens={
- Head:["Onyxia's Lair","Onyxia","The Eyes of the Spire"],
- Shoulder:["Hyjal Summit","Kathris the Haunted","The Weight of the World"],
- Chest:["Hyjal Summit","The Wild King","Heart of Flesh, Heart of Stone"],
- Feet:["Hyjal Summit","Tracker Stillwind","The Path of Frost"]
+ Head:["Onyxia's Lair","Onyxia"],
+ Shoulder:["Hyjal Summit","Kathris the Haunted"],
+ Chest:["Hyjal Summit","The Wild King"],
+ Hands:["The Barrow Deeps","Ravus"],
+ Feet:["Hyjal Summit","Tracker Stillwind"]
 };
 // The turn-in quests identify the pieces independently of where the tokens drop.
 const tierOneTurnIns={
- Chest:{piece:"Chestguard",Warden:279024,Sentinel:279025,Harbinger:279026,quest:tierOneTokens.Chest[2],zone:"Shaper's Terrace"},
+ Head:{piece:"Helm",Warden:279031,Sentinel:279032,Harbinger:279033,quest:"The Eyes of the Spire",zone:"Upper Blackrock Spire"},
+ Shoulder:{piece:"Pauldrons",Warden:279028,Sentinel:279029,Harbinger:279030,quest:"The Weight of the World",zone:"Stratholme (both sides)"},
+ Chest:{piece:"Chestguard",Warden:279024,Sentinel:279025,Harbinger:279026,quest:"Heart of Flesh, Heart of Stone",zone:"Shaper's Terrace"},
  Hands:{piece:"Gloves",Warden:279034,Sentinel:279035,Harbinger:279036,quest:"Blood Pact",zone:"Dire Maul West"},
- Legs:{piece:"Leggings",Warden:279037,Sentinel:279038,Harbinger:279039,quest:"A Kingly Tribute",zone:"Dire Maul North"}
+ Legs:{piece:"Leggings",Warden:279037,Sentinel:279038,Harbinger:279039,quest:"A Kingly Tribute",zone:"Dire Maul North"},
+ Feet:{piece:"Boots",Warden:279040,Sentinel:279041,Harbinger:279042,quest:"The Path of Frost",zone:"Scholomance"}
 };
 const tokenClasses={Warden:["Hunter","Mage","Druid"],Sentinel:["Paladin","Rogue","Priest"],Harbinger:["Warrior","Shaman","Warlock"]};
 function tierOneTurnIn(i){
@@ -456,8 +460,9 @@ function tierOneRoutes(i,x,recipes){
  }
  const token=tierOneTokens[i.slot];
  if(!token)return [];
- const [raid,boss,quest]=token;
- return [makeRoute(i,"Raid",raid+" · "+boss,{raidDependencies:[raid],boss,tokenQuest:quest,classNames:i.classes,confidence:"guide",evidence:tierOneGuide})];
+ const [raid,boss]=token;
+ const evidence=i.slot==="Hands"&&turnIn?turnIn.evidence:tierOneGuide;
+ return [makeRoute(i,"Raid",raid+" · "+boss,{raidDependencies:[raid],boss,tokenQuest:tierOneTurnIns[i.slot].quest,classNames:i.classes,confidence:"guide",evidence})];
 }
 
 export function normalizeAll(raw,registry=null,audit=null){
