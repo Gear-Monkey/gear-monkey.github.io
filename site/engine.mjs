@@ -1,11 +1,11 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.030b4d89051f.mjs";
-import {rogueProcDps} from "./rogue-procs.030b4d89051f.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.030b4d89051f.mjs";
-import {trinketGuides} from "./guide-data.030b4d89051f.mjs";
-import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.030b4d89051f.mjs";
-import {hunterPreset} from "./hunter-talents.030b4d89051f.mjs";
-import {withEnchant} from "./enchants.030b4d89051f.mjs";
-import {enchantProcEstimate} from "./enchant-effects.030b4d89051f.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.d612928f7f3e.mjs";
+import {rogueProcDps} from "./rogue-procs.d612928f7f3e.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.d612928f7f3e.mjs";
+import {trinketGuides} from "./guide-data.d612928f7f3e.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.d612928f7f3e.mjs";
+import {hunterPreset} from "./hunter-talents.d612928f7f3e.mjs";
+import {withEnchant} from "./enchants.d612928f7f3e.mjs";
+import {enchantProcEstimate} from "./enchant-effects.d612928f7f3e.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
