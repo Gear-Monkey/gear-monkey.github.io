@@ -1,4 +1,4 @@
-import {collectSimDetails,mergeSimDetails,simDetailRows,simDetailTotals} from "./simulation-details.ee54a86a6196.mjs";
+import {collectSimDetails,mergeSimDetails,simDetailRows,simDetailTotals} from "./simulation-details.e7e43418477f.mjs";
 
 const blockSize=100;
 const minimumIterations=1000;

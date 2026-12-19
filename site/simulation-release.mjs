@@ -1,7 +1,7 @@
 export const wowSimsRelease = {
- "version": "web-53e2b3ef7e49",
- "sourceCommit": "53e2b3ef7e4931f098058a26b48f6decefe14f43",
- "pagesCommit": "cc22b05f5ff17cc13745073ac9291b065eb7ad9e",
+ "version": "web-d874a3673b9a",
+ "sourceCommit": "d874a3673b9a31d87e9f8fad8be87ac042e91052",
+ "pagesCommit": "765c9b508e33f5254f53cb336b8f7a9fc42a5bf3",
  "goVersion": "go1.27.5",
- "engineSha256": "164e09f2b4590842ae39ea8b0f9a1048e70db2ae2ae7a4bde9360d4c7f8195bf"
+ "engineSha256": "50a4e35d0bb2658b2804d399e79f914428ec2e9b9eb1e65aed3af3313598c900"
 };
