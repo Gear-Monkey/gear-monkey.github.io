@@ -1,7 +1,7 @@
-import {createNode as node} from "./ui.13f4ca7e8132.mjs";
-import {editorButton as button,editorField as field,simHoverTooltip,simIcon} from "./simulation-editor-controls.13f4ca7e8132.mjs";
-import {simTalentIssue,simTalentLimit,simTalentString,talentPoints} from "./simulation-config.13f4ca7e8132.mjs";
-import {tooltipText} from "./simulation-tooltip-text.13f4ca7e8132.mjs";
+import {createNode as node} from "./ui.a1950067a11e.mjs";
+import {editorButton as button,editorField as field,simHoverTooltip,simIcon} from "./simulation-editor-controls.a1950067a11e.mjs";
+import {simTalentIssue,simTalentLimit,simTalentString,talentPoints} from "./simulation-config.a1950067a11e.mjs";
+import {tooltipText} from "./simulation-tooltip-text.a1950067a11e.mjs";
 
 const total=ranks=>ranks.reduce((sum,value)=>sum+value,0);
 
