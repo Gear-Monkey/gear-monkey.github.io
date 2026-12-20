@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15191b"><title>WoW Forever Gear Planner &amp; BiS Finder | Gear Monkey</title>
-<meta name="description" content="Find best-in-slot gear for all nine WoW Forever classes. Filter raid and dungeon drops, autofill with stat weights and set bonuses, and sim DPS with WoWSims.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15191b"><title>Gear Monkey | WoW Forever Gear Planner &amp; BiS Finder</title>
+<meta name="description" content="Gear Monkey is a WoW Forever gear planner for all nine classes. Compare raid and dungeon drops, find best-in-slot gear, and simulate DPS with WoWSims.">
 <link rel="canonical" href="https://gear-monkey.github.io/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gear Monkey">
-<meta property="og:title" content="WoW Forever Gear Planner &amp; BiS Finder | Gear Monkey">
+<meta property="og:title" content="Gear Monkey | WoW Forever Gear Planner &amp; BiS Finder">
 <meta property="og:url" content="https://gear-monkey.github.io/">
 <script type="application/ld+json">
 {
@@ -138,7 +138,7 @@ footer.bottom{padding:12px 15px;border-top:1px solid #78613c}
 .filters-panel>.panelhead{background:none;box-shadow:none;border-bottom:1px solid var(--line);padding-top:8px}
 @media(max-width:700px){.filters-panel>#autofill{width:calc(100% - 24px);margin-inline:12px}}
 
-.top{display:flex;flex-direction:column;align-items:center;gap:12px}.top .brand{flex-direction:column;align-items:center;gap:6px}.top h1{margin:0;text-align:center}.top .actions{justify-content:center}
+.top{display:flex;flex-direction:column;align-items:center;gap:12px}.top .brand{flex-direction:column;align-items:center;gap:6px}.top h1{margin:0;text-align:center}.top h1 .planner-subtitle{display:block;margin-top:4px;font:500 14px/1.3 system-ui,sans-serif;letter-spacing:.02em;color:var(--muted)}.top .actions{justify-content:center}
 .dialog-head,.gear-header-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.gear-header-actions select{width:auto;max-width:14rem}.slot button.slotlabel{display:block;padding:0;background:transparent;border:0;box-shadow:none;text-align:left}.dialog-head{justify-content:space-between}.dialog-head h2{margin:0}dialog{width:min(90vw,32rem);max-height:75vh;overflow:auto;color:var(--text);background:#242729;border:1px solid #98784c;border-radius:5px;padding:1rem;box-shadow:0 12px 40px #0009}dialog::backdrop{background:#000a}dialog label{display:block;margin:.8rem 0 .3rem}dialog form>button{margin-top:.6rem}.notice{margin:0 0 .75rem}.score[data-ep]{cursor:help;position:relative}.score[data-ep]:hover::after,.score[data-ep]:focus::after{content:attr(data-ep);position:absolute;right:0;top:100%;z-index:10;width:max-content;max-width:min(20rem,calc(100vw - 16px));padding:6px 9px;color:#fff;background:#16191b;border:1px solid #967747;border-radius:3px;font-weight:normal;text-align:left;white-space:pre-line;pointer-events:none}
 
 #hunter-talents summary{cursor:pointer;color:var(--gold)}#hunter-talents>label{margin-top:8px}#hunter-ranks{display:grid;gap:5px;margin:8px 0}.hunter-rank{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:4px}.hunter-rank a{font-size:12px}.hunter-rank button,.hunter-actions button{padding:2px 7px}.hunter-rank output{font-variant-numeric:tabular-nums;font-size:12px}.hunter-actions{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
@@ -451,7 +451,7 @@ try {
     </clipPath>
   </defs>
   <image href="./assets/horde/original-monkey.png" width="600" height="600" clip-path="url(#mascot-silhouette)"/>
-</svg></div><div><h1>Gear Monkey</h1></div></div><div class="actions"><button id="refresh">↻ Refresh data</button><button id="share">Copy build link</button></div></header>
+</svg></div><div><h1>Gear Monkey <span class="planner-subtitle">WoW Forever Gear Planner</span></h1></div></div><div class="actions"><button id="refresh">↻ Refresh data</button><button id="share">Copy build link</button></div></header>
 <section class="character-bar" aria-label="Character selection">
  <div class="character-field"><h3 id="character-class-label">Class</h3><div class="character-choices" id="character-class" role="group" aria-labelledby="character-class-label"></div></div>
  <div class="character-field"><h3 id="character-spec-label">Specialization</h3><details class="character-picker" name="character-picker" id="character-spec">
@@ -661,4 +661,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.bf3a225254d6.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.13f4ca7e8132.mjs"></script></body></html>
