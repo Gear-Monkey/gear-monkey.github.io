@@ -1,0 +1,13 @@
+{
+	"class":"paladin",
+	"buffs":[
+		{
+			"name":"Oath of Light",
+			"key":"oath_of_light",
+			"type":"buff",
+			"image":"blessing_of_light.jpg",
+			"description":"At level 60, Holy Light and Holy Shock can heal your Oath target for up to ${holyLight} more, and Flash of Light for up to ${flashOfLight} more. The bonus scales down on lower spell ranks.",
+			"ranks":[{"rank":1,"level":25,"cost":0,"range":40,"baseCastTime":0,"holyLight":600,"flashOfLight":350,"holyShock":600}]
+		}
+	]
+}

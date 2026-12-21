@@ -1,0 +1,75 @@
+{
+	"class":"priest",
+	"name":"Greater Heal",
+	"type":"heal",
+	"description":"Slow casting spell that heals a single target for ${powerMin} to ${powerMax}.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":true,
+	"directCoeff":0.857,
+	"ranks":[
+		{	"rank":1,
+			"cost":370,
+			"level":40,
+			"range":40,
+			"baseCastTime":3,
+			"powerMin":819,
+			"powerMax":920,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":2,
+			"level":46,
+			"cost":455,
+			"range":40,
+			"baseCastTime":3,
+			"powerMin":1065,
+			"powerMax":1191,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":3,
+			"level":52,
+			"cost":545,
+			"range":40,
+			"baseCastTime":3,
+			"powerMin":1357,
+			"powerMax":1515,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":4,
+			"level":58,
+			"cost":655,
+			"range":40,
+			"baseCastTime":3,
+			"powerMin":1700,
+			"powerMax":1894,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":5,
+			"level":60,
+			"cost":710,
+			"range":40,
+			"baseCastTime":3,
+			"powerMin":1853,
+			"powerMax":2067,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0,
+			"tablet":true
+		}
+	]
+}

@@ -5,11 +5,13 @@
 			"name":"illumination",
 			"maxRank":5,
 			"rankIncrement":20,
-			"description":"After getting a critical effect from your Flash of Light, Holy Light, Light´s Vigil, or Holy Shock heal spell you have a ${rankIncrement}% chance to gain Mana equal to 50% of the base cost of the spell.",
+			"fixedValues":{"refundPercent":70},
+			"description":"Critical heals from Flash of Light, Holy Light, Light’s Vigil or Holy Shock have a ${rankIncrement}% chance to refund ${refundPercent}% of the spell’s base Mana cost.",
 			"image":"greater_heal.jpg",
 			"affectedSpells": [
 				"Flash of Light",
 				"Holy Light",
+				"Light's Vigil",
 				"Holy Shock"
 			]
 		},
@@ -17,19 +19,19 @@
 			"name":"healing_light",
 			"maxRank":3,
 			"rankIncrement":4,
-			"description":"Increases the amount healed by your Holy Light and Flash of Light spells by ${rankIncrement}%.",
+			"description":"Holy Light, Flash of Light and Holy Shock heal for ${rankIncrement}% more.",
 			"image":"holy_light.jpg",
 			"affectedSpells": [
 				"Holy Light",
-				"Flash of Light"
+				"Flash of Light",
+				"Holy Shock"
 			]
 		},
 		{
 			"name":"holy_power",
 			"maxRank":5,
-			"rankIncrement":1,
-			"rankIncrement2":3,
-			"description":"Increases the critical strike chance of your Holy Shock spell by ${rankIncrement2}%, and all other spells by ${rankIncrement}%.",
+			"rankIncrement":10,
+			"description":"Increases the extra healing from Holy spell critical strikes by ${rankIncrement}%.",
 			"image":"holy_power.jpg",
 			"affectedSpells": [
 				"heal"

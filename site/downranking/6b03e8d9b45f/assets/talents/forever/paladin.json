@@ -1,0 +1,41 @@
+{
+	"class":"paladin",
+	"talents": [
+		{
+			"name":"illumination",
+			"maxRank":5,
+			"rankIncrement":20,
+			"fixedValues":{"refundPercent":70},
+			"description":"Critical heals from Flash of Light, Holy Light, Light’s Vigil or Holy Shock have a ${rankIncrement}% chance to refund ${refundPercent}% of the spell’s base Mana cost.",
+			"image":"greater_heal.jpg",
+			"affectedSpells": [
+				"Flash of Light",
+				"Holy Light",
+				"Light's Vigil",
+				"Holy Shock"
+			]
+		},
+		{
+			"name":"healing_light",
+			"maxRank":3,
+			"rankIncrement":4,
+			"description":"Holy Light, Flash of Light and Holy Shock heal for ${rankIncrement}% more.",
+			"image":"holy_light.jpg",
+			"affectedSpells": [
+				"Holy Light",
+				"Flash of Light",
+				"Holy Shock"
+			]
+		},
+		{
+			"name":"holy_power",
+			"maxRank":5,
+			"rankIncrement":10,
+			"description":"Increases the extra healing from Holy spell critical strikes by ${rankIncrement}%.",
+			"image":"holy_power.jpg",
+			"affectedSpells": [
+				"heal"
+			]
+		}
+	]
+}

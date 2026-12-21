@@ -1,0 +1,21 @@
+Ozgar’s World of Warcraft: Forever Downranking Calculator
+
+Original author: Oskar Wiskman (Ozgar) and the WoW-Downrank-Forever contributors.
+Original project: https://wowdownrank.forever.ozgar.se/
+Upstream source: https://github.com/WoW-Downrank-Forever/wow-downranking-forever/tree/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23
+Distributed under the GNU General Public License, version 3. See LICENSE in this directory.
+The calculator’s HTML, JavaScript, styles and Forever spell, talent and buff data are served with this copy.
+
+Gear Monkey cross-checked the healer talents against Wowhead’s Forever talent trees, client build 1.60.1.71542, and Blizzard’s hotfixes through December 18. The base mana, cast times, healing ranges, and spell coefficients for the modeled spell ranks come from the level-60 client data in WoWSims Forever (d500f7ebbf2848242ab567c536bcdccb9748d1ee).
+https://www.wowhead.com/forever/talent-calc
+https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-18-2026/2403040/1
+https://github.com/wowsims/forever/blob/d500f7ebbf2848242ab567c536bcdccb9748d1ee/sim/core/spelldata/spells_auto_gen.go
+
+Gear Monkey modified the calculator on 17 December 2026. The embed selects the active class and applies the gear set’s Healing Power and Spell Crit. It preserves decimals and supports keyboard selection. The frame adapts the layout and omits unrelated promotional content. It references existing upstream ability icons. Game assets belong to their respective owners.
+
+Bundled libraries retain their respective notices in the licenses directory. Their upstream projects are:
+https://github.com/jquery/jquery/tree/3.4.1
+https://github.com/chartjs/Chart.js/tree/v2.8.0
+https://github.com/andreruffert/rangeslider.js
+https://github.com/kylefox/jquery-modal
+https://github.com/kylefox/jquery-tablesort

@@ -13,14 +13,15 @@
 		}
 	],
 	"critable":true,
+	"directCoeff":0.429,
 	"ranks":[
 		{	"rank":1,
 			"level":20,
 			"cost":35,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":47,
-			"powerMax":55,
+			"powerMin":48,
+			"powerMax":54,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0
@@ -75,7 +76,7 @@
 			"range":40,
 			"baseCastTime":1.5,
 			"powerMin":291,
-			"powerMax":325,
+			"powerMax":326,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0

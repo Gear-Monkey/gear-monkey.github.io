@@ -1,0 +1,57 @@
+{
+	"class":"shaman",
+	"name":"Riptide",
+	"type":"heal",
+	"description":"Heals a friendly target for ${tickTotal} over 15 sec, starting immediately. Chain Heal cast directly on that target heals for 50% more.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":true,
+	"overTimeCoeff":1.2,
+	"periodicCanCrit":true,
+	"initialTick":true,
+	"ranks":[
+		{	"rank":1,
+			"level":40,
+			"cost":150,
+			"range":40,
+			"baseCastTime":0,
+			"powerMin":0,
+			"powerMax":0,
+			"tickFrequency":3,
+			"tickDuration":15,
+			"tickPower":89,
+			"tickTotal":534
+		},
+		{	"rank":2,
+			"level":50,
+			"cost":180,
+			"range":40,
+			"baseCastTime":0,
+			"powerMin":0,
+			"powerMax":0,
+			"tickFrequency":3,
+			"tickDuration":15,
+			"tickPower":115,
+			"tickTotal":690
+		},
+		{	"rank":3,
+			"level":60,
+			"cost":230,
+			"range":40,
+			"baseCastTime":0,
+			"powerMin":0,
+			"powerMax":0,
+			"tickFrequency":3,
+			"tickDuration":15,
+			"tickPower":161,
+			"tickTotal":966
+		}
+	]
+}

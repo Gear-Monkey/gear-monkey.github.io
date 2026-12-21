@@ -13,6 +13,7 @@
 		}
 	],
 	"critable":true,
+	"directCoeff":0.429,
 	"ranks":[
 		{	"rank":1,
 			"level":20,
@@ -30,8 +31,8 @@
 			"cost":155,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":235,
-			"powerMax":285,
+			"powerMin":236,
+			"powerMax":284,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0
@@ -52,8 +53,8 @@
 			"cost":215,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":362,
-			"powerMax":432,
+			"powerMin":363,
+			"powerMax":431,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0
@@ -63,8 +64,8 @@
 			"cost":265,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":478,
-			"powerMax":569,
+			"powerMin":479,
+			"powerMax":568,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0
@@ -74,8 +75,8 @@
 			"cost":315,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":606,
-			"powerMax":719,
+			"powerMin":607,
+			"powerMax":718,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0
@@ -85,8 +86,8 @@
 			"cost":380,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":772,
-			"powerMax":911,
+			"powerMin":773,
+			"powerMax":910,
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0

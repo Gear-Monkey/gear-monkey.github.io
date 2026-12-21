@@ -1,7 +1,7 @@
 const classSpells = {
 	"druid": ["healing_touch", "rejuvenation", "regrowth", "tranquility", "wild_growth"],
 	"paladin": ["holy_light", "flash_of_light", "holy_shock"],
-	"priest": ["lesser_heal", "renew", "heal", "holy_nova","flash_heal", "prayer_of_healing", "binding_heal", "penance", "greater_heal"],
+	"priest": ["lesser_heal", "renew", "heal", "holy_nova", "flash_heal", "prayer_of_healing", "penance", "greater_heal", "prayer_of_mending"],
 	"shaman": ["healing_wave", "lesser_healing_wave", "chain_heal", "riptide"],
 }
 
@@ -227,43 +227,13 @@ function buildSpellDescription(spell, rank) {
 }
 
 function buildTalentTooltip(talent, rank) {
-	var description = talent.description;
-    let regExp = /\${([^}]+)}/g;
-    let matches = [];
-    let m;
-    while ((m = regExp.exec(talent.description)) !== null) {
-        matches.push(m[0]);
-    }
-    let state = "";
-    let footer = talent.description;
-	const decimalPlaces = talent.decimalPlaces !== undefined ? talent.decimalPlaces : 1;
-    if(matches && matches.length){
-        for(let i = 0; i < matches.length; i++){
-            let match = matches[i];
-            let attribute = match.substring(2, match.length -1);
-            if(rank === 0){
-                description = description.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * (rank + 1), decimalPlaces));
-                footer = "Left-click to add a rank";
-                state = "first";
-            } else if (rank === talent.maxRank){
-                description = description.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * rank, decimalPlaces));
-                footer = "Right-click to remove a rank";
-                state = "last";
-            } else {
-                description = description.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * rank, decimalPlaces));
-            }
-        }
-
-        if (rank > 0 && rank < talent.maxRank) {
-            let nextFooter = talent.description;
-            for(let i = 0; i < matches.length; i++){
-                let match = matches[i];
-                let attribute = match.substring(2, match.length -1);
-                nextFooter = nextFooter.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * (rank + 1), decimalPlaces));
-            }
-            footer = `</br>Next rank:</br><span class="next-rank">${nextFooter}</span>`;
-        }
-	}
+	const describeRank = value => talent.description.replace(/\${([^}]+)}/g, (_, attribute) =>
+		roundNumber(talent.fixedValues?.[attribute] ?? talentRankValue(talent, value, attribute), talent.decimalPlaces ?? 1)
+	);
+	const description = describeRank(Math.max(1, rank));
+	const state = rank === 0 ? 'first' : rank === talent.maxRank ? 'last' : '';
+	const footer = rank === 0 ? 'Left-click to add a rank' : rank === talent.maxRank ? 'Right-click to remove a rank' :
+		`<br>Next rank:<br><span class="next-rank">${describeRank(rank + 1)}</span>`;
 	return `<div class="header">${toTitleCase(talent.name)}</div>
 			<div class="rank">Rank ${rank}/${talent.maxRank}</div>
 			<div class="description">${description}</div>
@@ -272,8 +242,8 @@ function buildTalentTooltip(talent, rank) {
 
 function buildTooltipHtmlForSpell(spell, rank, cssClass="", footer=""){
 	rank = Math.min(Math.max(rank - 1, 0), spell.ranks.length-1);
-	let baseCastTime = spell.ranks[rank].baseCastTime === 0 ? 'Instant' : spell.ranks[rank].baseCastTime + " sec cast";
-	baseCastTime = spell.ranks[rank].channeled ? "Channeled" : baseCastTime;
+	const castTime = spell.ranks[rank].channeled ? 'Channeled' : spell.ranks[rank].baseCastTime === 0 ? 'Instant' :
+		roundNumber(calculateSpellCastTime(spell, rank + 1), 2) + ' sec cast';
 	const castMana = roundNumber(calculateCost(spell, rank + 1, false), 1);
 
 	return 	`<div class="spell-tooltip ${cssClass}">
@@ -283,9 +253,9 @@ function buildTooltipHtmlForSpell(spell, rank, cssClass="", footer=""){
 				</div>
 				<div class="requirements">
 				<span class="cost" title="Mana spent when you cast the spell"><strong>${castMana}</strong> Mana</span>
-					<span class="range">${spell.ranks[rank].range} yd. range</span>
+					<span class="range">${spell.ranks[rank].range > 0 ? spell.ranks[rank].range + ' yd. range' : 'Self'}</span>
 				</div>
-				<div class="cast-time">${baseCastTime}</div>
+				<div class="cast-time">${castTime}</div>
 				<div class="level">Requires Level ${spell.ranks[rank].level}</div>
 				<p class="description" title="Healing values include your current bonuses and show non-critical healing">
 					${buildSpellDescription(spell, rank)}
@@ -324,7 +294,8 @@ function buildTalentHtmlForClass(talentData){
 }
 
 function buildTalentIcon(className, talentData, rank){
-	return `<div id="talent-${talentData.name}" class="talent-icon" data-class-name="${className}" data-talent='${JSON.stringify(talentData)}' data-current-rank="${rank}">
+	const attributes = JSON.stringify(talentData).replaceAll('&', '&amp;').replaceAll("'", '&#39;');
+	return `<div id="talent-${talentData.name}" class="talent-icon" data-class-name="${className}" data-talent='${attributes}' data-current-rank="${rank}">
 				<span class="talent-tooltip">${buildTalentTooltip(talentData, rank)}</span>
 				<img draggable="false" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/${talentData.image})"></img>
 				<del></del>

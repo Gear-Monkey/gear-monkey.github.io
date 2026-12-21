@@ -1,0 +1,85 @@
+{
+	"class":"shaman",
+	"name":"Lesser Healing Wave",
+	"type":"heal",
+	"description":"Heals friendly target for ${powerMin} to ${powerMax}.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":true,
+	"directCoeff":0.429,
+	"ranks":[
+		{	"rank":1,
+			"level":20,
+			"cost":105,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":150,
+			"powerMax":173,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":2,
+			"level":28,
+			"cost":145,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":220,
+			"powerMax":249,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":3,
+			"level":36,
+			"cost":185,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":297,
+			"powerMax":336,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":4,
+			"level":44,
+			"cost":235,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":416,
+			"powerMax":466,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":5,
+			"level":52,
+			"cost":305,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":592,
+			"powerMax":660,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":6,
+			"level":60,
+			"cost":380,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":775,
+			"powerMax":865,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		}
+	]
+}

@@ -6,10 +6,11 @@
 			"maxRank":5,
 			"castReduction":0.1,
 			"increasedDamage": 2,
-			"description":"Reduces the cast time of your Healing Touch spell by ${castReduction} sec and increases all damage you deal by ${increasedDamage}%.",
+			"description":"Healing Touch and Wild Growth cast ${castReduction} sec faster. All damage you deal increases by ${increasedDamage}%.",
 			"image":"healing_touch.jpg",
 			"affectedSpells": [
-				"Healing Touch"
+				"Healing Touch",
+				"Wild Growth"
 			]
 		},
 		{
@@ -60,12 +61,14 @@
 		{
 			"name":"genesis",
 			"maxRank":5,
-			"rankIncrement":1,
+			"rankIncrement":2,
 			"description":"Increases the periodic damage and healing done by your spells and abilities by ${rankIncrement}%.",
 			"image":"genesis.jpg",
 			"affectedSpells": [
 				"Regrowth",
-				"Rejuvenation"
+				"Rejuvenation",
+				"Tranquility",
+				"Wild Growth"
 			]
 		},
 		{

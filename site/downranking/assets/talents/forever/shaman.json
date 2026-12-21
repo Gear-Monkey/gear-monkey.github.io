@@ -14,8 +14,9 @@
 		{
 			"name":"tidal_focus",
 			"maxRank":5,
-			"rankIncrement":1,
-			"description":"Reduces the Mana cost of your healing spells by ${rankIncrement}% and improves your chance to hit by ${rankIncrement}%.",
+			"rankIncrement":2,
+			"hitIncrement":1,
+			"description":"Healing spells cost ${rankIncrement}% less Mana, and your hit chance increases by ${hitIncrement}%.",
 			"image":"tidal_focus.jpg",
 			"affectedSpells": [
 				"heal"
@@ -25,7 +26,7 @@
 			"name":"tidal_mastery",
 			"maxRank":5,
 			"rankIncrement":1,
-			"description":"Increases the critical effect chance of your healing and lightning spells by ${rankIncrement}%.",
+			"description":"Healing spells have ${rankIncrement}% more critical strike chance.",
 			"image":"tidal_mastery.jpg",
 			"affectedSpells": [
 				"heal"
@@ -34,7 +35,7 @@
 		{
 			"name":"healing_way",
 			"maxRank":3,
-			"rankIncrement":8.33,
+			"rankIncrement":[8,17,25],
 			"decimalPlaces":0,
 			"description":"Increases the amount healed by your Healing Wave spell by ${rankIncrement}%.",
 			"image":"healing_way.jpg",
@@ -46,7 +47,9 @@
 			"name":"purification",
 			"maxRank":5,
 			"rankIncrement":2,
-			"description":"Increases the effectiveness of your healing spells by ${rankIncrement}%.",
+			"castReduction":0.1,
+			"castSpells":["Healing Wave","Chain Heal"],
+			"description":"Healing spells heal for ${rankIncrement}% more. Healing Wave and Chain Heal cast ${castReduction} sec faster.",
 			"image":"purification.jpg",
 			"affectedSpells": [
 				"heal"

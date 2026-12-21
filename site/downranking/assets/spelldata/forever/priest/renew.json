@@ -13,6 +13,7 @@
         }
     ],
     "critable":false,
+	"overTimeCoeff":1,
     "ranks":[
         {	"rank":1,
             "level":8,

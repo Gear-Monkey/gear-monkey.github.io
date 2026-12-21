@@ -19,33 +19,36 @@
 			"cost":30,
 			"range":40,
 			"baseCastTime":1.5,
-			"powerMin":48,
-			"powerMax":58,
+			"powerMin":46,
+			"powerMax":57,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.429
 		},
 		{	"rank":2,
 			"level":4,
 			"cost":45,
 			"range":40,
 			"baseCastTime":2,
-			"powerMin":76,
-			"powerMax":91,
+			"powerMin":89,
+			"powerMax":106,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.571
 		},
 		{	"rank":3,
 			"level":10,
 			"cost":75,
 			"range":40,
 			"baseCastTime":2.5,
-			"powerMin":138,
-			"powerMax":160,
+			"powerMin":157,
+			"powerMax":181,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.714
 		}
 	]
 }

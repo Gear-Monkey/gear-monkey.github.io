@@ -13,6 +13,8 @@
 		}
 	],
 	"critable":false,
+	"overTimeCoeff":0.462,
+	"periodicCanCrit":true,
 	"ranks":[
 		{	"rank":1,
 			"level":40,
@@ -31,27 +33,27 @@
 			"level":50,
 			"cost":755,
 			"range":40,
-			"baseCastTime":0,
+			"baseCastTime":3,
 			"amountTargets":5,
 			"powerMin":0,
 			"powerMax":0,
 			"tickFrequency":1,
 			"tickDuration":7,
 			"tickPower":70,
-			"tickTotal":493
+			"tickTotal":490
 		},
 		{	"rank":3,
 			"level":60,
 			"cost":1050,
 			"range":40,
-			"baseCastTime":0,
+			"baseCastTime":3,
 			"amountTargets":5,
 			"powerMin":0,
 			"powerMax":0,
 			"tickFrequency":1,
 			"tickDuration":7,
 			"tickPower":97,
-			"tickTotal":769
+			"tickTotal":679
 		}
 	]
 }

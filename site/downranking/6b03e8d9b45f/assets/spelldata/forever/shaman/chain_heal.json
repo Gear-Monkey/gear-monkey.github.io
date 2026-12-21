@@ -1,0 +1,52 @@
+{
+	"class":"shaman",
+	"name":"Chain Heal",
+	"type":"heal",
+	"description":"Heals the friendly target for ${powerMin} to ${powerMax}, then jumps to heal additional nearby targets. If cast on a party member, the heal will only jump to other party members. Each jump is 50% as effective as the previous target. Heals 3 total targets.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":true,
+	"directCoeff":0.714,
+	"ranks":[
+		{	"rank":1,
+			"level":40,
+			"cost":260,
+			"range":40,
+			"baseCastTime":2.5,
+			"powerMin":245,
+			"powerMax":282,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":2,
+			"level":46,
+			"cost":315,
+			"range":40,
+			"baseCastTime":2.5,
+			"powerMin":326,
+			"powerMax":372,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":3,
+			"level":54,
+			"cost":405,
+			"range":40,
+			"baseCastTime":2.5,
+			"powerMin":474,
+			"powerMax":539,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		}
+	]
+}

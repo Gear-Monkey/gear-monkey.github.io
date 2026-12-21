@@ -23,7 +23,8 @@
 			"powerMax":47,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.429
 		},
 		{	"rank":2,
 			"level":6,
@@ -34,7 +35,8 @@
 			"powerMax":83,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.571
 		},
 		{	"rank":3,
 			"level":12,
@@ -45,7 +47,8 @@
 			"powerMax":151,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.714
 		},
 		{	"rank":4,
 			"level":18,
@@ -56,7 +59,8 @@
 			"powerMax":289,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.857
 		},
 		{	"rank":5,
 			"level":24,
@@ -67,51 +71,56 @@
 			"powerMax":383,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.857
 		},
 		{	"rank":6,
 			"level":32,
 			"cost":265,
 			"range":40,
 			"baseCastTime":3,
-			"powerMin":463,
-			"powerMax":538,
+			"powerMin":464,
+			"powerMax":537,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.857
 		},
 		{	"rank":7,
 			"level":40,
 			"cost":340,
 			"range":40,
 			"baseCastTime":3,
-			"powerMin":654,
-			"powerMax":755,
+			"powerMin":655,
+			"powerMax":754,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.857
 		},
 		{	"rank":8,
 			"level":48,
 			"cost":440,
 			"range":40,
 			"baseCastTime":3,
-			"powerMin":927,
-			"powerMax":1064,
+			"powerMin":928,
+			"powerMax":1063,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.857
 		},
 		{	"rank":9,
 			"level":56,
 			"cost":560,
 			"range":40,
 			"baseCastTime":3,
-			"powerMin":1275,
-			"powerMax":1457,
+			"powerMin":1277,
+			"powerMax":1455,
 			"tickFrequency":0,
 			"tickDuration":0,
-			"tickPower":0
+			"tickPower":0,
+			"directCoeff":0.857
 		},
 		{	"rank":10,
 			"level":60,
@@ -123,7 +132,8 @@
 			"tickFrequency":0,
 			"tickDuration":0,
 			"tickPower":0,
-			"tablet":true
+			"tablet":true,
+			"directCoeff":0.857
 		}
 	]
 }

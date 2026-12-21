@@ -1,11 +1,11 @@
-import {createNode as node} from "./ui.a2562b004c52.mjs";
-import {simulationCacheBuild,simulationVersion} from "./simulation.a2562b004c52.mjs";
-import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.a2562b004c52.mjs";
-import {simulationTalentEditor} from "./simulation-talent-editor.a2562b004c52.mjs";
-import {simulationConsumablesEditor} from "./simulation-consumables-editor.a2562b004c52.mjs";
-import {simulationAuraEditor} from "./simulation-aura-editor.a2562b004c52.mjs";
-import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.a2562b004c52.mjs";
-import {simTimeline} from "./simulation-details.a2562b004c52.mjs";
+import {createNode as node} from "./ui.a52b85f5b91e.mjs";
+import {simulationCacheBuild,simulationVersion} from "./simulation.a52b85f5b91e.mjs";
+import {applySimConfig,checkSimRotation,defaultSimConfig,simDurationLimit,simEnemyLevels,simEnemyTypes,simTalentIssue,simTargetLimit} from "./simulation-config.a52b85f5b91e.mjs";
+import {simulationTalentEditor} from "./simulation-talent-editor.a52b85f5b91e.mjs";
+import {simulationConsumablesEditor} from "./simulation-consumables-editor.a52b85f5b91e.mjs";
+import {simulationAuraEditor} from "./simulation-aura-editor.a52b85f5b91e.mjs";
+import {rotationBook,rotationSchemaIssue,simulationRotationEditor} from "./simulation-rotation-editor.a52b85f5b91e.mjs";
+import {simTimeline} from "./simulation-details.a52b85f5b91e.mjs";
 
 const tabs=["Encounter","Talents","Consumables","Buffs","Debuffs","Rotation","Detailed results"];
 const resultsIndex=tabs.indexOf("Detailed results");

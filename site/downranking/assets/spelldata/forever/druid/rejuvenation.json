@@ -13,11 +13,12 @@
         }
     ],
     "critable":false,
+	"overTimeCoeff":0.8,
     "ranks":[
         {	"rank":1,
             "level":4,
             "cost":25,
-            "range":0,
+            "range":40,
             "baseCastTime":0,
             "powerMin":0,
             "powerMax":0,

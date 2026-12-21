@@ -48,8 +48,14 @@ function calculatePowerForever(healingPower, spellData, rank){
 
 function calculatePowerClassic(healingPower, spellData, rank){
 	const {powerMin, powerMax, tickTotal} = calculateHealingAmounts(healingPower, spellData, rank);
-	const crit = getEffectiveCritChance(spellData.class, spellData.name, spellData.type);
-	return (powerMin + powerMax) / 2 * getCritChanceCoefficient(crit) + tickTotal;
+	const crit = spellData.critable || spellData.periodicCanCrit ? getEffectiveCritChance(spellData.class, spellData.name, spellData.type) : 0;
+	let critMultiplier = 1.5;
+	const holyPower = getTalentByName('holy_power');
+	if(spellData.class === 'paladin' && holyPower.length > 0){
+		critMultiplier += (critMultiplier - 1) * talentRankValue(holyPower.data('talent'), holyPower.data('current-rank')) / 100;
+	}
+	const averageMultiplier = getCritChanceCoefficient(crit, critMultiplier);
+	return (powerMin + powerMax) / 2 * averageMultiplier + tickTotal * (spellData.periodicCanCrit ? averageMultiplier : 1);
 }
 
 function calculateHealingAmounts(healingPower, spellData, rank){
@@ -63,23 +69,24 @@ function calculateHealingAmounts(healingPower, spellData, rank){
 		direct: hasDirectHeal ? getDirectSpellCoeficient(spellData, rank) : 0,
 		overTime: hasPeriodicHeal ? getOverTimeCoeficient(spellData, rank) : 0
 	};
-	const bonusPower = getBuffExtraPower(className, name, type);
+	const bonusPower = getBuffExtraPower(className);
 	const penalty = getLevelPenalty(spellData, rank);
 	const buffMultiplier = getBuffPowerCoefficient(className, name, type);
 	const amounts = {powerMin: 0, powerMax: 0, tickPower: 0, tickTotal: 0, tickDuration: rankData.tickDuration};
 	if(hasDirectHeal){
-		const bonus = (healingPower * coefficient.direct + bonusPower) * penalty;
+		const bonus = (healingPower * coefficient.direct + bonusPower) * penalty + getOathOfLightBonus(spellData, rankData);
 		const multiplier = getTalentPowerCoefficient(className, name, type, false) * buffMultiplier;
 		amounts.powerMin = (rankData.powerMin + bonus) * multiplier;
 		amounts.powerMax = (rankData.powerMax + bonus) * multiplier;
 	}
 	if(hasPeriodicHeal){
-		const baseTicks = rankData.tickDuration / rankData.tickFrequency;
+		const initialTick = spellData.initialTick ? 1 : 0;
+		const baseTicks = rankData.tickDuration / rankData.tickFrequency + initialTick;
 		const bonus = (healingPower * coefficient.overTime + (hasDirectHeal ? 0 : bonusPower)) * penalty;
 		const multiplier = getTalentPowerCoefficient(className, name, type, true) * buffMultiplier;
 		amounts.tickDuration += getTalentTickDurationIncrease(className, name, type);
 		amounts.tickPower = (rankData.tickPower + bonus / baseTicks) * multiplier;
-		amounts.tickTotal = amounts.tickPower * amounts.tickDuration / rankData.tickFrequency;
+		amounts.tickTotal = amounts.tickPower * (amounts.tickDuration / rankData.tickFrequency + initialTick);
 	}
 	return amounts;
 }
@@ -108,7 +115,7 @@ function calculatePowerTbc(healingPower, spellData, rank){
 	  		overTimeExtraPower = healingPower * coefficient["overTime"];
 	    	break;
 	}
-	directExtraPower += getBuffExtraPower(spellData.class, spellData.name, spellData.type)
+	directExtraPower += getBuffExtraPower(spellData.class);
 	directExtraPower *= getTalentExtraPowerCoefficient(spellData.class, spellData.name, spellData.type);
 	directExtraPower *= getLevelPenalty(spellData, rank);
 	overTimeExtraPower *= getTalentExtraPowerCoefficient(spellData.class, spellData.name, spellData.type);
@@ -130,22 +137,18 @@ function calculatePowerPerSecond(healingPower, spellData, rank){
 	return calculatePower(healingPower, spellData, rank) / calculateCastTime(spellData, rank); // Assuming a minimum of 1 global cooldown for TBC and 1.5 sec for Classic.
 }
 
+function calculateSpellCastTime(spellData, rank){
+	const baseCastTime = spellData.ranks[rank - 1].baseCastTime;
+	const talentReduction = getTalentCastTimeReduction(spellData.class, spellData.name, spellData.type);
+	const buffReduction = getBuffCastTimeReduction(spellData, rank);
+	return Math.max(0, (baseCastTime - talentReduction - buffReduction) * getHasteCoefficient());
+}
+
 function calculateCastTime(spellData, rank){
-	let rankIndex = Math.min(Math.max(rank - 1, 0), spellData.ranks.length-1);
-	let rankData = spellData.ranks[rankIndex];
-	let divider;
-	switch(getSpellType(rankData)){
-		case "direct":
-		case "hybrid":
-			divider = Math.max(1.5, rankData.baseCastTime);
-			divider -= getTalentCastTimeReduction(spellData.class, spellData.name, spellData.type);
-			divider -= getBuffCastTimeReduction(spellData, rank);
-			divider *= getHasteCoefficient();
-			break;
-	  	case "overTime":
-	  		divider = rankData.tickDuration + getTalentTickDurationIncrease(spellData.class, spellData.name, spellData.type);
-	    	break;
-	}
+	rank = Math.min(Math.max(rank, 1), spellData.ranks.length);
+	const rankData = spellData.ranks[rank - 1];
+	const divider = getSpellType(rankData) === 'overTime' && !rankData.channeled ?
+		rankData.tickDuration + getTalentTickDurationIncrease(spellData.class, spellData.name, spellData.type) : calculateSpellCastTime(spellData, rank);
 	return Math.max(expansion === 'tbc' ? 1 : 1.5, divider); // Assuming a minimum of 1 global cooldown for TBC and 1.5 sec for Classic.
 }
 
@@ -161,6 +164,11 @@ function calculatePowerPerMana(healingPower, spellData, rank){
 	let power = calculatePower(healingPower, spellData, rank);
 	let cost = calculateCost(spellData, rank);
 	return cost === 0 ? power * 1000 : power / cost; 
+}
+
+function talentRankValue(talent, rank, attribute = 'rankIncrement'){
+	const values = talent[attribute];
+	return Array.isArray(values) ? values[rank - 1] ?? 0 : values * rank;
 }
 
 function getTalentPowerCoefficient(className, spellName, spellType, periodic = true){
@@ -211,7 +219,7 @@ function getTalentPowerCoefficient(className, spellName, spellType, periodic = t
 				data = talent.data("talent");
 				if(isAffected(spellName, spellType, data)){
 					rank = talent.data("current-rank");
-					powerCoef *= (1 + ((data.rankIncrement * rank) / 100));
+					powerCoef *= 1 + talentRankValue(data, rank) / 100;
 				}
 			}
 			talent = getTalentByName('improved_renew');
@@ -243,10 +251,9 @@ function getTalentPowerCoefficient(className, spellName, spellType, periodic = t
 			talent = getTalentByName('healing_way');
 			if(talent.length > 0) {
 				data = talent.data("talent");
-				rank = talent.data("current-rank");
 				if(isAffected(spellName, spellType, data)) {
 					rank = talent.data("current-rank");
-					powerCoef *=  (1 + ((data.rankIncrement * rank) / 100));
+					powerCoef *= 1 + talentRankValue(data, rank) / 100;
 				}
 			}
 			return powerCoef;
@@ -327,8 +334,8 @@ function getTalentCostCoefficient(className, spellName, spellType, includeRefund
 				data = talent.data("talent");
 				if(isAffected(spellName, spellType, data)){
 					rank = talent.data("current-rank");
-					costCoeff = ((critChance/100) * ((data.rankIncrement * rank) / 100));
-					return expansion === 'tbc' ? 1 - (0.6 * costCoeff) : 1 - costCoeff
+					const refundPercent = expansion === 'forever' ? data.fixedValues.refundPercent : expansion === 'tbc' ? 60 : 100;
+					return 1 - (critChance / 100) * (talentRankValue(data, rank) / 100) * (refundPercent / 100);
 				}
 			}
 			return 1;
@@ -338,7 +345,7 @@ function getTalentCostCoefficient(className, spellName, spellType, includeRefund
 				data = talent.data("talent");
 				if(isAffected(spellName, spellType, data)){
 					rank = talent.data("current-rank");
-					costCoeff -=  (data.rankIncrement * rank) / 100;
+					costCoeff -= talentRankValue(data, rank) / 100;
 				}
 			}
 			talent = getTalentByName('improved_healing');
@@ -409,15 +416,20 @@ function getTalentCastTimeReduction(className, spellName, spellType){
 			}
 			return 0;
 		case "shaman":
+			let reduction = 0;
 			talent = getTalentByName('improved_healing_wave');
 			if(talent.length > 0) {
 				data = talent.data("talent");
 				if(isAffected(spellName, spellType, data)){
-					rank = talent.data("current-rank");
-					return data.rankIncrement * rank;
+					reduction += talentRankValue(data, talent.data("current-rank"));
 				}
 			}
-			return 0;
+			talent = getTalentByName('purification');
+			if(talent.length > 0){
+				data = talent.data("talent");
+				if(data.castSpells.includes(spellName))reduction += talentRankValue(data, talent.data("current-rank"), 'castReduction');
+			}
+			return reduction;
 		default:
 			return 0;
 	}
@@ -465,32 +477,21 @@ function getBuffPowerCoefficient(className, spellName, spellType){
 	}
 }
 
-function getBuffExtraPower(className, spellName, spellType){
-	let buff;
-	let data;
-	switch(className) {
-		case "druid":
-			buff = getBuffByName('tree_of_life');
-			if(buff.length > 0 && buff.hasClass('active')){
-				data = buff.data('buff');
-				return data.ranks[0].bonusFromSpirit / 100 * getSpirit();
-			}
-		case "paladin":
-			buff = getBuffByName('blessing_of_light');
-			if(buff.length > 0 && buff.hasClass('active')){
-				data = buff.data('buff');
-				if(spellName === 'Holy Light'){
-					return data.ranks[2].holyLight;
-				}
-				if(spellName === 'Flash of Light'){
-					return data.ranks[2].flashOfLight;
-				}
-			}
-			return 0;
-		default:
-			return 0;
-	}
+function getBuffExtraPower(className){
+	if(className !== 'druid')return 0;
+	const buff = getBuffByName('tree_of_life');
+	return buff.hasClass('active') ? buff.data('buff').ranks[0].bonusFromSpirit / 100 * getSpirit() : 0;
+}
 
+function getOathOfLightBonus(spell, rank){
+	if(spell.class !== 'paladin')return 0;
+	const oath = getBuffByName('oath_of_light');
+	if(!oath.hasClass('active'))return 0;
+	const bonuses = oath.data('buff').ranks[0];
+	const bonus = { 'Holy Light': bonuses.holyLight, 'Flash of Light': bonuses.flashOfLight, 'Holy Shock': bonuses.holyShock }[spell.name] ?? 0;
+	const level = getCharacterLevel();
+	const rankShare = Math.max(0, Math.min(1, (32 - (level - rank.level)) / 20));
+	return bonus * (level / 60) * rankShare;
 }
 
 
@@ -546,36 +547,20 @@ function getBuffCastTimeReduction(spellData, spellRank) {
 
 function getEffectiveCritChance(className, spellName, spellType){
 	let critChance = getCritChance();
-	let talents = ['nature-s_majesty', 'improved_regrowth', 'natural_perfection', 'holy_specialization', 'holy_power', 'sanctified_light', 'tidal_mastery', 'renewed_hope']
-	let rank;
-	for(let i = 0; i < talents.length; i++){
-		currentTalentName = talents[i];
-		talent = getTalentByName(currentTalentName);
-		if(talent.length > 0) {
-			data = talent.data("talent");
-			if(className === talent.data("class-name") && isAffected(spellName, spellType, data)){
-				rank = talent.data("current-rank");
-				if(currentTalentName === 'holy_power' && spellName === 'Holy Shock'){
-					critChance += data.rankIncrement2 * rank;
-					continue;
-				} else if(currentTalentName === 'renewed_hope'){
-					buff = getBuffByName('weakened_soul');
-					if(buff.length > 0 && buff.hasClass('active')){
-						critChance += data.rankIncrement * rank;
-					}
-					continue;
-				} else {
-					critChance += data.rankIncrement * rank;
-				}
-			}
-		}
+	const talents = ['nature-s_majesty', 'improved_regrowth', 'natural_perfection', 'holy_specialization', 'sanctified_light', 'tidal_mastery', 'renewed_hope'];
+	for(const name of talents){
+		const talent = getTalentByName(name);
+		if(talent.data('class-name') !== className)continue;
+		const data = talent.data('talent');
+		if(!isAffected(spellName, spellType, data))continue;
+		if(name === 'renewed_hope' && !getBuffByName('weakened_soul').hasClass('active'))continue;
+		critChance += talentRankValue(data, talent.data('current-rank'));
 	}
 	return Math.min(100, critChance);
 }
 
-function getCritChanceCoefficient(critChance) {
-	critCoeff = (1 + (1 + critChance/100)) / 2;
-	return critCoeff;
+function getCritChanceCoefficient(critChance, critMultiplier = 1.5) {
+	return 1 + critChance / 100 * (critMultiplier - 1);
 }
 
 function isAffected(spellName, spellType, data){
@@ -606,7 +591,8 @@ function getSpellType(spell){
  *										by adding the attribute directCoeff. If castTime larger than 7 returns 2.
  */
 function getDirectSpellCoeficient(spellData, rank){
-	if (spellData.directCoeff) return spellData.directCoeff;
+	const coefficient = spellData.ranks[rank - 1].directCoeff ?? spellData.directCoeff;
+	if(coefficient !== undefined)return coefficient;
 	if (spellData.ranks[rank-1].powerMax === 0) return 0;
 	castTime = spellData.ranks[rank-1].baseCastTime;
 	if(castTime > 7) castTime = 7;
@@ -625,7 +611,8 @@ function getDirectSpellCoeficient(spellData, rank){
  *										by adding the attribute overTimeCoef. If duration larger than 15 returns 1.
  */
 function getOverTimeCoeficient(spellData, rank){
-	if (spellData.overTimeCoeff) return spellData.overTimeCoeff;
+	const coefficient = spellData.ranks[rank - 1].overTimeCoeff ?? spellData.overTimeCoeff;
+	if(coefficient !== undefined)return coefficient;
 	if (spellData.ranks[rank-1].tickPower === 0) return 0;
 	duration = spellData.ranks[rank-1].tickDuration;
 	if(duration > 15) return 1;
@@ -669,8 +656,8 @@ function getHybridCoeficients(spellData, rank){
 	let directCoeff = (castTime / 3.5) * directPortion;
 
 	return {
-		"direct": (spellData.directCoeff ? spellData.directCoeff : directCoeff), 
-		"overTime": (spellData.overTimeCoeff ? spellData.overTimeCoeff : overTimeCoeff)
+		"direct": spellData.ranks[rank - 1].directCoeff ?? spellData.directCoeff ?? directCoeff,
+		"overTime": spellData.ranks[rank - 1].overTimeCoeff ?? spellData.overTimeCoeff ?? overTimeCoeff
 	};
 }
 

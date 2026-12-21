@@ -1,0 +1,71 @@
+{
+	"class":"paladin",
+	"name":"Holy Shock",
+	"type":"heal",
+	"description":"Blasts the target with Holy energy, causing ${dmgMin} to ${dmgMax} Holy damage to an enemy, or ${powerMin} to ${powerMax} healing to an ally.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":true,
+	"directCoeff":0.429,
+	"ranks":[
+		{	"rank":1,
+			"level":30,
+			"cost":160,
+			"range":40,
+			"baseCastTime":0,
+			"dmgMin":129,
+			"dmgMax":139,
+			"powerMin":264,
+			"powerMax":284,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":2,
+			"level":40,
+			"cost":225,
+			"range":40,
+			"baseCastTime":0,
+			"dmgMin":175,
+			"dmgMax":189,
+			"powerMin":360,
+			"powerMax":388,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":3,
+			"level":48,
+			"cost":275,
+			"range":40,
+			"baseCastTime":0,
+			"dmgMin":248,
+			"dmgMax":268,
+			"powerMin":531,
+			"powerMax":573,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":4,
+			"level":56,
+			"cost":325,
+			"range":40,
+			"baseCastTime":0,
+			"dmgMin":334,
+			"dmgMax":362,
+			"powerMin":738,
+			"powerMax":798,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		}
+	]
+}
