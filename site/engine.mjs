@@ -1,11 +1,11 @@
-import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.68d4725f62a4.mjs";
-import {rogueProcDps} from "./rogue-procs.68d4725f62a4.mjs";
-import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.68d4725f62a4.mjs";
-import {trinketGuides} from "./guide-data.68d4725f62a4.mjs";
-import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.68d4725f62a4.mjs";
-import {hunterPreset} from "./hunter-talents.68d4725f62a4.mjs";
-import {withEnchant} from "./enchants.68d4725f62a4.mjs";
-import {enchantProcEstimate} from "./enchant-effects.68d4725f62a4.mjs";
+import {armorSetId,armorEffects,calibratedEffect} from "./armor-effects.38802b3a201c.mjs";
+import {rogueProcDps} from "./rogue-procs.38802b3a201c.mjs";
+import {generalUseItem,isAQ40Signet,raidGatedItem,randomGreenAllowed,isDarkmoonCard} from "./catalog.38802b3a201c.mjs";
+import {trinketGuides} from "./guide-data.38802b3a201c.mjs";
+import {trinketEffectValue,trinketEquipmentGroup} from "./trinket-effects.38802b3a201c.mjs";
+import {hunterPreset} from "./hunter-talents.38802b3a201c.mjs";
+import {withEnchant} from "./enchants.38802b3a201c.mjs";
+import {enchantProcEstimate} from "./enchant-effects.38802b3a201c.mjs";
 // Gear Monkey: spec-independent eligibility and set optimization.
 export const RAIDS = Object.freeze({
   "The Barrow Deeps": "2026-12-09T23:00:00Z",
@@ -42,13 +42,20 @@ const protPresets={
  offensive:{...protThreat,sta:.8,def:.5,overcapDefense:.4,agi:.25,block:3,parry:2,dodge:1.8,blockValue:.12,str:.4,int:.1,ap:.2,dps:3,mp5:.15,weaponSkill:4,spirit:0}
 };
 PROFILES["paladin-ret"].role="dps";
-// Paired WoWSims Forever v1.0.71 runs of the Holy Shock preset, normalized to 1 AP.
+// Paired WoWSims Forever v1.0.110 runs of the Holy Shock preset, normalized to 1 AP.
 PROFILES["paladin-shock"]={
  ...PROFILES["paladin-ret"],name:"Shockadin",specIcon:"spell_holy_searinglight",
  talent:{name:"Divine Precision",max:2,hitPerPoint:0,spellHitPerPoint:4},
- weights:{str:2.46,agi:1.80,int:1.61,ap:1,sp:2.25,holyPower:1.88,crit:40.34,spellCrit:7.51,haste:23.83,dps:14.16,mp5:0,pen:.73,armorPen:.219},
- hitWeight:68.4,overcapHitWeight:13.4,expertiseWeight:48.64,weaponSkillWeight:28.8,weaponSpeedFactor:.30,
- source:"https://github.com/wowsims/forever/blob/v1.0.71/ui/specs/paladin/retribution/builds/holy_shock.siml"
+ weights:{str:2.46,agi:1.63,int:1.65,ap:1,sp:2.28,holyPower:1.91,crit:36.45,spellCrit:6.88,haste:17.20,dps:14.16,mp5:0,pen:.63,armorPen:.20},
+ hitWeight:65,overcapHitWeight:13.5,expertiseWeight:42,weaponSkillWeight:26.73,weaponSpeedFactor:.26,
+ // The equipped weapon or libram is compared with the same item with its effect disabled.
+ // Librams use an empty relic as the control. Values average the pre-raid and raid references.
+ itemEffectEP:{
+  647:211,1263:79,12592:97,13285:123,13348:80,
+  23203:60,272435:24,279248:13,
+  278217:75,278661:71,280206:92
+ },
+ source:"https://github.com/wowsims/forever/blob/v1.0.110/ui/specs/paladin/retribution/builds/holy_shock.siml"
 };
 PROFILES["paladin-prot"]={
  ...PROFILES["paladin-ret"],name:"Protection",role:"tank",specIcon:"spell_holy_devotionaura",
@@ -898,10 +905,11 @@ function passiveItemValue(p,i,weapon,slot,f){
   n(i.stats,"dps")*dpsWeight*p.weaponSpeedFactor*(Math.min(4.1,Math.max(2.6,i.speed))-3.6):0;
  const twoHandBonus=armsWeapon?n(i.stats,"dps")*dpsWeight*((1+speedAdjustment)*(1+(f?.talent||0)*p.talent.damagePerPoint)-1):0;
  const useSpellWeightForHoly=p.className==="Paladin"&&!Object.hasOwn(p.weights,"holyPower");
+ const itemEffect=rawStatsOnly(i,f)?0:(p.itemEffectEP?.[i.baseItemId??i.id]??0)*(p.weights.ap??1);
  return Object.entries(p.weights).reduce((sum,[k,w])=>sum+(k==="healing"&&p.role==="healer"?healingPower(i.stats):n(i.stats,k)+(k==="sp"&&useSpellWeightForHoly?n(i.stats,"holyPower"):0))*(k==="dps"?dpsWeight:w),0)
   +(!p.dualWield&&weapon?n(i.stats,"skill:"+weapon)*(p.weaponSkillWeight||0):0)
   +n(i.stats,"def")*(p.defenseAfterWeight||0)
-  +hunterBonus+twoHandBonus+shockSpeed+furyWeaponAdjustment(p,i,slot,f)
+  +hunterBonus+twoHandBonus+shockSpeed+itemEffect+furyWeaponAdjustment(p,i,slot,f)
   +rogueProcDps(p,i,slot,f)*14*(p.weights.ap??1);
 }
 function furySkillValue(p,mainSkill,offSkill){
@@ -1361,7 +1369,7 @@ export function optimize(items,p,f,now=Date.now(),fixedItems=[],excludedIds=[]){
 
 // Marginal single-target damage around level-60 WoWSims Forever reference builds.
 // Use default damage weights even when the player chooses custom ranking weights.
-const damagePerAp={"paladin-ret":.20076,"paladin-shock":.17297,"warrior-fury":.18481,"rogue-swords":.19328,"rogue-daggers":.13042};
+const damagePerAp={"paladin-ret":.20076,"paladin-shock":.16677,"warrior-fury":.18481,"rogue-swords":.19328,"rogue-daggers":.13042};
 export function referenceDamage(p,settings,items){
  const f={...settings,customWeights:{}};
  const rated=score(p,f,items);

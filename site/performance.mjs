@@ -1,6 +1,6 @@
 // Shared by the browser, the Vercel function and its CDN response.
 export const catalogLifetime=4*60*60*1000;
-export const plannerCatalogSchema=24;
+export const plannerCatalogSchema=25;
 // Cache only public item data; no character builds or settings are written here.
 const cacheName="gm-catalog-v"+plannerCatalogSchema;
 export function catalogCache(storage){
@@ -16,7 +16,7 @@ export function runAutofill(payload,fallback,WorkerClass=globalThis.Worker){
  if(!WorkerClass)return Promise.resolve().then(fallback);
  return new Promise((resolve,reject)=>{
   let worker;
-  try{worker=new WorkerClass(new URL("./optimizer-worker.68d4725f62a4.mjs",import.meta.url),{type:"module"});}
+  try{worker=new WorkerClass(new URL("./optimizer-worker.38802b3a201c.mjs",import.meta.url),{type:"module"});}
   catch{Promise.resolve().then(fallback).then(resolve,reject);return;}
   let finished=false;
   const finish=(fn,value)=>{

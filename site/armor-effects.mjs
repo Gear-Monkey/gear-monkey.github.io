@@ -39,12 +39,14 @@ const procStats={
  "shaman-ele":{187:{5:{sp:65*27.97/180}},181:{5:{mp5:26.77}},182:{5:{mp5:26.77}},185:{5:{mp5:17.40}},490:{3:{mp5:.22}}}
 };
 // [incremental DPS, equivalent points] from matched gear with and without
-// the rage/energy effect. In particular, Stormshroud 3 retains its 2-piece.
+// the named set effect. Stormshroud's 3-piece test retains its 2-piece bonus.
 const resources={
  "warrior-fury":{189:{5:[5.24,18.88]},1778:{4:[6.17,21.30]}},
  "warrior-arms":{189:{5:[3.09,12.91]},1778:{4:[4.38,17.67]}},
  "rogue-swords":{184:{5:[20.38,66.18]},1676:{4:[20.03,62.60]},142:{3:[26.86,84.33]}},
- "rogue-daggers":{184:{5:[20.84,99.45]},1676:{4:[21.40,100.04]},142:{3:[41.68,192.68]}}
+ "rogue-daggers":{184:{5:[20.84,99.45]},1676:{4:[21.40,100.04]},142:{3:[41.68,192.68]}},
+ // Soulforge's spell-power proc, isolated with matched pieces in WoWSims Forever v1.0.110.
+ "paladin-shock":{1673:{4:[8.79,52.01]}}
 };
 // Direct damage per second measured separately from resource generation.
 const directDamage={
@@ -99,8 +101,11 @@ const specialEffects={
  "priest-disc":{2104:{5:{reference:"healing",equivalent:14.62}}},
  "priest-holy":{2104:{5:{reference:"healing",equivalent:24.77}}},
  "priest-shadow":{2105:{5:measuredGain(920.6231385945703,925.6430862699171,978.0466450560111)}},
- // WoWSims Forever v1.0.71. The Holy set's shorter Holy Shock cooldown reduced DPS in this rotation.
- "paladin-shock":{2106:{5:measuredGain(942.6733067698968,955.2351974748996,960.0851290516277)}},
+ // WoWSims Forever v1.0.110. The Holy set's shorter cooldown left Holy Shock casts unchanged.
+ "paladin-shock":{
+  2106:{5:measuredGain(879.49987258,891.16486159,896.83152276)},
+  2107:{5:measuredGain(812.58365739,812.58365739,829.25324319)}
+ },
  // WoWSims Forever v1.0.70, paired 10,000-iteration Druid runs.
  "druid-balance":{2114:{5:measuredGain(852.715170142322,865.780731643557,929.722474370845)}},
  "druid-feral-cat":{2115:{5:measuredGain(806.6440254876095,819.9210558174059,831.613036510173)}},
