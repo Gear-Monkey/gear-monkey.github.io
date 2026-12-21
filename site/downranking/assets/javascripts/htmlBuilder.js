@@ -275,6 +275,8 @@ function buildTooltipHtmlForSpell(spell, rank, cssClass="", footer=""){
 	rank = Math.min(Math.max(rank - 1, 0), spell.ranks.length-1);
 	let baseCastTime = spell.ranks[rank].baseCastTime === 0 ? 'Instant' : spell.ranks[rank].baseCastTime + " sec cast";
 	baseCastTime = spell.ranks[rank].channeled ? "Channeled" : baseCastTime;
+	const averageMana = roundNumber(calculateCost(spell, rank + 1), 1);
+	const averageHealing = roundNumber(calculatePower(getHealingPower(), spell, rank + 1), 1);
 
 	return 	`<div class="spell-tooltip ${cssClass}">
 				<div class="header">
@@ -282,13 +284,14 @@ function buildTooltipHtmlForSpell(spell, rank, cssClass="", footer=""){
 					<span class="rank">Rank ${rank+1}</span>
 				</div>
 				<div class="requirements">
-					<span class="cost">${spell.ranks[rank].cost} Mana</span>
+					<span class="cost" title="Expected mana cost after applicable talent effects and refunds">Avg. mana <strong>${averageMana}</strong></span>
 					<span class="range">${spell.ranks[rank].range} yd. range</span>
 				</div>
 				<div class="cast-time">${baseCastTime}</div>
 				<div class="level">Requires Level ${spell.ranks[rank].level}</div>
+				<div class="healing-amount" title="Expected healing on the initial target, including applicable crit and healing over time">Avg. healing <strong>${averageHealing}</strong></div>
 				<p class="description">
-					${buildSpellDescription(spell, rank)}
+					<span class="base-spell-label">Base spell.</span> ${buildSpellDescription(spell, rank)}
 				</p>
 				${footer}
 			</div>`

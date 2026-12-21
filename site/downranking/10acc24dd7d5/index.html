@@ -52,13 +52,13 @@
 					<input id="crit-chance" type="number" min="0" max="100" value="0" step="any" onChange="refreshTooltip()"><span>%</span>
 				</span>
 			</div>
-		</div>
 		<div class="aq-tome-container">
 				<label class="checkbox-container" title="Check this if you want the suggestion to consider AQ20 spell tablets.">Ahn'Qiraj released?
 					<input id="aq-tome" type="checkbox" name="tome" value="tome" onChange="refreshTooltip()">
 					<span class="checkmark-background"></span>
 					<span class="checkmark"></span>
 				</label>
+		</div>
 		</div>
 		<div id="class-selection">
 			<h4 class="header">Pick a class</h4>
@@ -71,21 +71,23 @@
 		</div>	
 		<div id="spell-specification-loader" class="loader loader-small hidden"></div>
 		<div id="spell-specification-content">
+			<div class="downranking-settings">
 			<div class="healing-priority">
 				<label for="healing-priority">Adjust the slider to favor HpM or HpS as you see fit.</label>
 				<input id="healing-priority" type="range" min="0" max="10" step="1" value="5" aria-describedby="healing-priority-labels">
 				<div id="healing-priority-labels" class="priority-labels">
-					<span>HpM · Healing per mana</span><output id="healing-priority-value" for="healing-priority">Balanced</output><span>HpS · Healing per second</span>
+					<span title="Healing per mana">HpM</span><output id="healing-priority-value" for="healing-priority">Balanced</output><span title="Healing per second">HpS</span>
 				</div>
 			</div>
 			<div id="talent-selection" class="hidden">
 				<h4 class="header">Fill out your talents</h4>
-				<p class="talent-help">Left-click to add a rank. Right-click to remove one. Shift + left-click sets max rank. Shift + right-click clears all ranks.</p>
+				<p class="talent-help">Left-click to add a rank. Right-click to remove one. Hold Shift for max or zero.</p>
 				<div class="navbar"></div>
 			</div>
 			<div id="buff-selection" class="hidden">
 				<h4 class="header">Select active buffs</h4>
 				<div class="navbar"></div>
+			</div>
 			</div>
 			<div id="spell-selection" class="hidden">
 				<h4 class="header">Pick a spell</h4>
@@ -93,11 +95,13 @@
 				</div>
 			</div>
 			<div id="result" class="hidden">
+				<div class="downranking-recommendation">
 				<h4 class="header">Recommended rank with the highest <a href="#" onClick="$('#info-modal').modal({showClose:false}); return false;" title="Click to show how HES is calculated">Healing Efficiency Score</a></h4>
 				<div id="tooltip"></div>
 				<div class="analysis-actions">
 					<button type="button" aria-controls="details-panel" aria-expanded="false">Details</button>
 					<button type="button" aria-controls="compare-panel" aria-expanded="false">Compare</button>
+				</div>
 				</div>
  <section id="details-panel" class="analysis-panel" aria-labelledby="details-heading" hidden>
 		<div class="content">
@@ -113,6 +117,7 @@
 				</div>
 			</div>
 			<div class="table-container" id="spell-table"></div>
+			<div class="detail-visuals">
 			<div class="table-container" id="breakpoints"></div>
 			<div class="chart-container">
 				<canvas id="hpme-rank-chart" class="chart" width="400" height="400"></canvas>
@@ -125,6 +130,7 @@
 			</div>
 			<div class="chart-container">
 				<canvas id="hps-chart" class="chart" width="400" height="400"></canvas>
+			</div>
 			</div>
 		</div>
 	</section>
