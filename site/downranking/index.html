@@ -116,21 +116,19 @@
 					<span class="desc"></span>
 				</div>
 			</div>
-			<div class="table-container" id="spell-table"></div>
-			<div class="detail-visuals">
-			<div class="table-container" id="breakpoints"></div>
-			<div class="chart-container">
-				<canvas id="hpme-rank-chart" class="chart" width="400" height="400"></canvas>
+			<div class="detail-views" role="group" aria-label="Spell details view">
+				<button type="button" data-details-view="tables" aria-controls="details-tables" aria-pressed="true">Tables</button>
+				<button type="button" data-details-view="hpm-rank" aria-controls="details-chart" aria-pressed="false">HpM by rank</button>
+				<button type="button" data-details-view="hpm-power" aria-controls="details-chart" aria-pressed="false">HpM by healing power</button>
+				<button type="button" data-details-view="hes-power" aria-controls="details-chart" aria-pressed="false">Efficiency by healing power</button>
+				<button type="button" data-details-view="hps-power" aria-controls="details-chart" aria-pressed="false">HpS by healing power</button>
 			</div>
-			<div class="chart-container">
-				<canvas id="hpme-chart" class="chart" width="400" height="400"></canvas>
+			<div id="details-tables">
+				<div class="table-container" id="spell-table"></div>
+				<div class="table-container" id="breakpoints"></div>
 			</div>
-			<div class="chart-container">
-				<canvas id="hes-chart" class="chart" width="400" height="400"></canvas>
-			</div>
-			<div class="chart-container">
-				<canvas id="hps-chart" class="chart" width="400" height="400"></canvas>
-			</div>
+			<div id="details-chart" class="chart-container" hidden>
+				<canvas id="details-plot" role="img" class="chart"></canvas>
 			</div>
 		</div>
 	</section>

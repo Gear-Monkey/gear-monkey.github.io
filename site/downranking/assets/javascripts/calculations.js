@@ -47,44 +47,41 @@ function calculatePowerForever(healingPower, spellData, rank){
 }
 
 function calculatePowerClassic(healingPower, spellData, rank){
-	let rankIndex = Math.min(Math.max(rank - 1, 0), spellData.ranks.length-1);
-	let rankData = spellData.ranks[rankIndex];
-	let directPower = 0;
-	let overTimePower = 0;
-	let directExtraPower = 0;
-	let overTimeExtraPower = 0;
-	switch(getSpellType(rankData)){
-		case "direct":
-			directPower = (rankData.powerMax + rankData.powerMin) / 2;
-			directExtraPower = healingPower * getDirectSpellCoeficient(spellData, rank);
-			break;
-	  	case "overTime":
-	  		overTimePower = rankData.tickPower * (rankData.tickDuration + getTalentTickDurationIncrease(spellData.class, spellData.name, spellData.type)) / rankData.tickFrequency;
-			overTimePower = (overTimePower);
-			overTimeExtraPower = healingPower * getOverTimeCoeficient(spellData, rank);
-			break;
-	  	case "hybrid":
-	  		directPower = (rankData.powerMax + rankData.powerMin) / 2;
-  			overTimePower = rankData.tickPower * (rankData.tickDuration + getTalentTickDurationIncrease(spellData.class, spellData.name, spellData.type)) / rankData.tickFrequency;
-			overTimePower = (overTimePower);
-			let coefficient = getHybridCoeficients(spellData, rank);
-	  		directExtraPower = healingPower * coefficient["direct"];
-	  		overTimeExtraPower = healingPower * coefficient["overTime"];
-	    	break;
+	const {powerMin, powerMax, tickTotal} = calculateHealingAmounts(healingPower, spellData, rank);
+	const crit = getEffectiveCritChance(spellData.class, spellData.name, spellData.type);
+	return (powerMin + powerMax) / 2 * getCritChanceCoefficient(crit) + tickTotal;
+}
+
+function calculateHealingAmounts(healingPower, spellData, rank){
+	rank = Math.min(Math.max(rank, 1), spellData.ranks.length);
+	const rankData = spellData.ranks[rank - 1];
+	const {class: className, name, type} = spellData;
+	const spellType = getSpellType(rankData);
+	const hasDirectHeal = spellType === 'direct' || spellType === 'hybrid';
+	const hasPeriodicHeal = spellType === 'overTime' || spellType === 'hybrid';
+	const coefficient = spellType === 'hybrid' ? getHybridCoeficients(spellData, rank) : {
+		direct: hasDirectHeal ? getDirectSpellCoeficient(spellData, rank) : 0,
+		overTime: hasPeriodicHeal ? getOverTimeCoeficient(spellData, rank) : 0
+	};
+	const bonusPower = getBuffExtraPower(className, name, type);
+	const penalty = getLevelPenalty(spellData, rank);
+	const buffMultiplier = getBuffPowerCoefficient(className, name, type);
+	const amounts = {powerMin: 0, powerMax: 0, tickPower: 0, tickTotal: 0, tickDuration: rankData.tickDuration};
+	if(hasDirectHeal){
+		const bonus = (healingPower * coefficient.direct + bonusPower) * penalty;
+		const multiplier = getTalentPowerCoefficient(className, name, type, false) * buffMultiplier;
+		amounts.powerMin = (rankData.powerMin + bonus) * multiplier;
+		amounts.powerMax = (rankData.powerMax + bonus) * multiplier;
 	}
-	directExtraPower += getBuffExtraPower(spellData.class, spellData.name, spellData.type)
-	directExtraPower *= getLevelPenalty(spellData, rank);
-	overTimeExtraPower *= getLevelPenalty(spellData, rank);
-
-	directPower *= getTalentPowerCoefficient(spellData.class, spellData.name, spellData.type);
-	let totalDirectPower = (directPower + directExtraPower) * getCritChanceCoefficient(getEffectiveCritChance(spellData.class, spellData.name, spellData.type));
-	totalDirectPower *= getBuffPowerCoefficient(spellData.class, spellData.name, spellData.type);
-
-	overTimePower *= getTalentPowerCoefficient(spellData.class, spellData.name, spellData.type);
-	let totalOverTimePower = overTimePower + overTimeExtraPower;
-	totalOverTimePower *= getBuffPowerCoefficient(spellData.class, spellData.name, spellData.type);
-
-	return totalDirectPower + totalOverTimePower;
+	if(hasPeriodicHeal){
+		const baseTicks = rankData.tickDuration / rankData.tickFrequency;
+		const bonus = (healingPower * coefficient.overTime + (hasDirectHeal ? 0 : bonusPower)) * penalty;
+		const multiplier = getTalentPowerCoefficient(className, name, type, true) * buffMultiplier;
+		amounts.tickDuration += getTalentTickDurationIncrease(className, name, type);
+		amounts.tickPower = (rankData.tickPower + bonus / baseTicks) * multiplier;
+		amounts.tickTotal = amounts.tickPower * amounts.tickDuration / rankData.tickFrequency;
+	}
+	return amounts;
 }
 
 function calculatePowerTbc(healingPower, spellData, rank){
@@ -152,12 +149,12 @@ function calculateCastTime(spellData, rank){
 	return Math.max(expansion === 'tbc' ? 1 : 1.5, divider); // Assuming a minimum of 1 global cooldown for TBC and 1.5 sec for Classic.
 }
 
-function calculateCost(spellData, rank){
+function calculateCost(spellData, rank, includeRefunds = true){
 	let rankIndex = Math.min(Math.max(rank - 1, 0), spellData.ranks.length-1);
 	let cost = spellData.ranks[rankIndex].cost;
-	cost *= getTalentCostCoefficient(spellData.class, spellData.name, spellData.type);
+	cost *= getTalentCostCoefficient(spellData.class, spellData.name, spellData.type, includeRefunds);
 	cost *= getBuffCostCoefficient(spellData.class, spellData.name, spellData.type);
-	return cost === 0 ? 0.001 : cost; //Edge case of a Paladin with 100% crit and 5/5 Illumination will have 0 cost.
+	return includeRefunds && cost === 0 ? 0.001 : cost; // Keep healing efficiency finite when a cast is fully refunded.
 }
 
 function calculatePowerPerMana(healingPower, spellData, rank){
@@ -166,7 +163,7 @@ function calculatePowerPerMana(healingPower, spellData, rank){
 	return cost === 0 ? power * 1000 : power / cost; 
 }
 
-function getTalentPowerCoefficient(className, spellName, spellType){
+function getTalentPowerCoefficient(className, spellName, spellType, periodic = true){
 	let talent;
 	let data;
 	let rank;
@@ -190,7 +187,7 @@ function getTalentPowerCoefficient(className, spellName, spellType){
 				}
 			}
 			talent = getTalentByName('genesis');
-			if(talent.length > 0) {
+			if(periodic && talent.length > 0) {
 				data = talent.data("talent");
 				if(isAffected(spellName, spellType, data)){
 					rank = talent.data("current-rank");
@@ -306,7 +303,7 @@ function getTalentExtraPowerCoefficient(className, spellName, spellType){
 	return 1;
 }
 
-function getTalentCostCoefficient(className, spellName, spellType){
+function getTalentCostCoefficient(className, spellName, spellType, includeRefunds){
 	let talent;
 	let data;
 	let rank;
@@ -323,6 +320,7 @@ function getTalentCostCoefficient(className, spellName, spellType){
 			}
 			return costCoeff;
 		case "paladin":
+			if(!includeRefunds)return 1;
 			let critChance = getEffectiveCritChance(className, spellName, spellType);
 			talent = getTalentByName('illumination');
 			if(talent.length > 0) {

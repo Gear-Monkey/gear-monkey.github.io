@@ -2,7 +2,7 @@
     "class":"druid",
     "name":"Rejuvenation",
     "type":"heal",
-    "description":"Heals the target for ${tickTotal} over 12 sec.",
+    "description":"Heals the target for ${tickTotal} over ${tickDuration} sec.",
     "notes": [
         {
             "author": {

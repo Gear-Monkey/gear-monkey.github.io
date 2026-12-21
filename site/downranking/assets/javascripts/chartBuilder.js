@@ -7,18 +7,17 @@ const colors = [
                 'rgba(255, 159, 64, 0.8)',
                 'rgba(205, 250, 250, 0.8)',
                 'rgba(75, 192, 75, 0.8)',
-                'rgba(97, 125, 125, 0.8)',
+                'rgba(111, 161, 174, 0.8)',
                 'rgba(252, 252, 252, 0.8)',
                 'rgba(255, 209, 219, 0.8)',
                 'rgba(221, 99, 255, 0.8)',
-                'rgba(128, 99, 105, 0.8)'
+                'rgba(214, 138, 138, 0.8)'
                 ]
 const healingPowerRange = range(0, 1500, 100);
-var hesChart;
-var hpmeChart;
-var hpsChart;
-var hpmeRankChart;
+let detailChart;
 var radarChart;
+const chartText = '#e6dfd1';
+const chartGrid = '#ffffff24';
 
 function buildRadarChart(chart, target, datasets) {
     var ctx = document.getElementById(target).getContext('2d');
@@ -30,6 +29,7 @@ function buildRadarChart(chart, target, datasets) {
         data: datasets,
         options: {
             maintainAspectRatio: false,
+            legend: { labels: { fontColor: chartText, boxWidth: 12 } },
             scale: {
                 ticks: {
                     display: false,
@@ -37,9 +37,11 @@ function buildRadarChart(chart, target, datasets) {
                     max: 10,
                     step: 0.001
                 },
+                gridLines: { color: chartGrid },
+                angleLines: { color: chartGrid },
                 pointLabels: {
-                    fontSize: 18,
-                    fontColor: "#E7BA00;"
+                    fontSize: 12,
+                    fontColor: chartText
                 }
             }
         }
@@ -47,80 +49,58 @@ function buildRadarChart(chart, target, datasets) {
     return chart;
 }
 
-function buildLineChart(chart, target, title, datasets, labels, xLabel, yLabel){
-    var ctx = document.getElementById(target).getContext('2d');
-    if (chart) {
-        clearData(chart);
-        setData(chart, labels, datasets);
-        return chart;
-    } else {
-        chart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: datasets
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                title: {
-                    display: true,
-                    text: title,
-                    fontColor: '#E7BA00',
-                    fontSize: 18,
-                    fontFamily: 'Friz Quadrata'
-                },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
-                    hover: {
-                        mode: 'nearest',
-                        intersect: true
-                    }
-                },
-                scales: {
-                    xAxes: [{
-                        display: true,
-                        scaleLabel: {
-                            display: true,
-                            labelString: xLabel,
-                            fontColor: '#7facf4',
-                            fontFamily: 'Friz Quadrata'
-                        }
-                    }],
-                    yAxes: [{
-                        display: true,
-                        scaleLabel: {
-                            display: true,
-                            labelString: yLabel,
-                            fontColor: '#7facf4',
-                            fontFamily: 'Friz Quadrata'
-                        }
-                    }]
-                }
-            }
-        });
+function chartAxis(label, maxTicksLimit){
+    return {
+        ticks: { fontColor: chartText, maxTicksLimit, maxRotation: 0 },
+        gridLines: { color: chartGrid },
+        scaleLabel: { display: true, labelString: label, fontColor: chartText }
+    };
+}
+
+function buildLineChart(title, datasets, labels, xLabel, yLabel){
+    if(detailChart?.options.title.text === title){
+        detailChart.data.labels = labels;
+        detailChart.data.datasets = datasets;
+        detailChart.resize(true);
+        detailChart.update(0);
+        return;
     }
-    return chart;
+    detailChart?.destroy();
+    const canvas = document.getElementById('details-plot');
+    canvas.setAttribute('aria-label', title);
+    detailChart = new Chart(canvas, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 0 },
+            legend: { labels: { fontColor: chartText, boxWidth: 12, padding: 10 } },
+            elements: { line: { borderWidth: 2 }, point: { radius: 2, hoverRadius: 4 } },
+            title: {
+                display: true,
+                text: title,
+                fontColor: '#f2ca78',
+                fontSize: 14
+            },
+            tooltips: { mode: 'nearest', intersect: false },
+            scales: {
+                xAxes: [chartAxis(xLabel, 8)],
+                yAxes: [chartAxis(yLabel, 7)]
+            }
+        }
+    });
 }
 
-function clearData(chart) {
-    chart.data.labels = [];
-    chart.data.datasets = [];
-    chart.update();
-}
+const detailChartBuilders = {
+    'hpm-rank': buildHpMERankChart,
+    'hpm-power': buildHpMEChart,
+    'hes-power': buildHESChart,
+    'hps-power': buildHpSChart
+};
 
-function setData(chart, labels, datasets) {
-    chart.data.labels = labels;
-    chart.data.datasets = datasets;
-    chart.update();
-}
-
-function buildSpellCharts(spellData){
-    buildHESChart(spellData);
-    buildHpSChart(spellData);
-    buildHpMEChart(spellData);
-    buildHpMERankChart(spellData);
+function buildSpellChart(spellData, view){
+    detailChartBuilders[view](spellData);
 }
 
 function buildCompareRadarChart(entries) {
@@ -134,8 +114,8 @@ function buildCompareRadarChart(entries) {
     let hes = [];
     for(const [i,{spell,rank}] of entries.entries()){
         healing[i] = calculatePower(healingPower, spell, rank);
-        mana[i] = calculateCost(spell, rank);
-        hpme[i] = healing[i]/mana[i];
+        mana[i] = calculateCost(spell, rank, false);
+        hpme[i] = healing[i]/calculateCost(spell, rank);
         hps[i] = healing[i]/calculateCastTime(spell, rank);
         hes[i] = calculateHES(hpme[i], hps[i]);
     }
@@ -171,9 +151,9 @@ function buildCompareRadarChart(entries) {
 
 function buildHESChart(spellData){
     let datasets = [];
-    for(r = 0; r < spellData.ranks.length; r++){
+    for(let r = 0; r < spellData.ranks.length; r++){
         let data = [];
-        for(i = 0; i < healingPowerRange.length; i++){
+        for(let i = 0; i < healingPowerRange.length; i++){
             let power = calculatePower(healingPowerRange[i], spellData, r+1);
             let HpS = power/calculateCastTime(spellData, r+1);
             let HpME = power/calculateCost(spellData, r+1);
@@ -193,14 +173,14 @@ function buildHESChart(spellData){
     }
 
     datasets = normalizeDatasets(datasets);
-    hesChart = buildLineChart(hesChart, 'hes-chart', 'Normalized HES over Healing Power', datasets, healingPowerRange, 'Healing Power', 'Healing Efficiency Score');
+    buildLineChart('Efficiency by healing power (normalized)', datasets, healingPowerRange, 'Healing Power', 'Healing Efficiency Score');
 }
 
 function buildHpSChart(spellData){
     let datasets = [];
-    for(r = 0; r < spellData.ranks.length; r++){
+    for(let r = 0; r < spellData.ranks.length; r++){
         let data = [];
-        for(i = 0; i < healingPowerRange.length; i++){
+        for(let i = 0; i < healingPowerRange.length; i++){
             let HpS = calculatePowerPerSecond(healingPowerRange[i], spellData, r+1);
             data.push(roundNumber(HpS, 3));
         }
@@ -215,14 +195,14 @@ function buildHpSChart(spellData){
             }
         );
     }
-    hpsChart = buildLineChart(hpsChart, 'hps-chart', 'HpS over Healing Power', datasets, healingPowerRange, 'Healing Power', 'Healing per Second');
+    buildLineChart('HpS by healing power', datasets, healingPowerRange, 'Healing Power', 'Healing per Second');
 }
 
 function buildHpMEChart(spellData){
     let datasets = [];
-    for(r = 0; r < spellData.ranks.length; r++){
+    for(let r = 0; r < spellData.ranks.length; r++){
         let data = [];
-        for(i = 0; i < healingPowerRange.length; i++){
+        for(let i = 0; i < healingPowerRange.length; i++){
             let HpME = calculatePowerPerMana(healingPowerRange[i], spellData, r+1);
             data.push(roundNumber(HpME, 3));
         }
@@ -237,7 +217,7 @@ function buildHpMEChart(spellData){
             }
         );
     }
-    hpmeChart = buildLineChart(hpmeChart, 'hpme-chart', 'HpM over Healing Power', datasets, healingPowerRange, 'Healing Power', 'Healing per Mana');
+    buildLineChart('HpM by healing power', datasets, healingPowerRange, 'Healing Power', 'Healing per Mana');
 }
 
 function buildHpMERankChart(spellData) {
@@ -245,7 +225,7 @@ function buildHpMERankChart(spellData) {
     let rankRange = [];
     let data = [];
     let healingPower = getHealingPower();
-    for(r = 0; r < spellData.ranks.length; r++){
+    for(let r = 0; r < spellData.ranks.length; r++){
         let HpME = calculatePowerPerMana(healingPower, spellData, r+1);
         data.push(roundNumber(HpME, 3));
         rankRange.push(r+1);
@@ -259,7 +239,7 @@ function buildHpMERankChart(spellData) {
             data: data
         }
     );
-    hpmeRankChart = buildLineChart(hpmeRankChart, 'hpme-rank-chart', 'HpM over Rank', datasets, rankRange, 'Rank', 'Healing per Mana');
+    buildLineChart('HpM by rank', datasets, rankRange, 'Rank', 'Healing per Mana');
 }
 
 

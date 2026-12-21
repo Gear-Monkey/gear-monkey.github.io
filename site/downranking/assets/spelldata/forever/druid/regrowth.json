@@ -2,7 +2,7 @@
 	"class":"druid",
 	"name":"Regrowth",
 	"type":"heal",
-	"description":"Heals a friendly target for ${powerMin} to ${powerMax} and another ${tickTotal} over 21 sec.",
+	"description":"Heals a friendly target for ${powerMin} to ${powerMax} and another ${tickTotal} over ${tickDuration} sec.",
 	"notes": [
 		{
 			"author": {

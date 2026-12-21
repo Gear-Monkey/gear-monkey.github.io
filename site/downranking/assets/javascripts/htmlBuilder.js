@@ -127,6 +127,7 @@ function buildSpellTableRow(healingPower, spellData, rank) {
 		power = power * amountTargets;
 	}
 	let cost = calculateCost(spellData, rank);
+	const castMana = roundNumber(calculateCost(spellData, rank, false), 1);
 	let castTime = calculateCastTime(spellData, rank);
 	let HpME = power/cost;
 	let HpS = power/castTime;
@@ -134,28 +135,33 @@ function buildSpellTableRow(healingPower, spellData, rank) {
 	let directBaseCoefficient = getDirectSpellCoeficient(spellData, rank);
 	let overTimeBaseCoefficient = getOverTimeCoeficient(spellData, rank);
 	let levelPenaltyCoefficient = getLevelPenalty(spellData, rank);
-	let talentAndBuffCoefficient = getTalentPowerCoefficient(spellData.class, spellData.name, spellData.type) * getBuffPowerCoefficient(spellData.class, spellData.name, spellData.type);
+	const buffCoefficient = getBuffPowerCoefficient(spellData.class, spellData.name, spellData.type);
+	const directMultiplier = getTalentPowerCoefficient(spellData.class, spellData.name, spellData.type, false) * buffCoefficient;
+	const periodicMultiplier = getTalentPowerCoefficient(spellData.class, spellData.name, spellData.type, true) * buffCoefficient;
+	const talentAndBuffCoefficient = directBaseCoefficient > 0 ? directMultiplier : periodicMultiplier;
 	let bonusHealingCoefficient = getTalentExtraPowerCoefficient(spellData.class, spellData.name, spellData.type);
-	let directCoefficient = directBaseCoefficient * levelPenaltyCoefficient * talentAndBuffCoefficient;
-	let overTimeCoefficient =  overTimeBaseCoefficient * levelPenaltyCoefficient * talentAndBuffCoefficient;
+	let directCoefficient = directBaseCoefficient * levelPenaltyCoefficient * directMultiplier;
+	let overTimeCoefficient = overTimeBaseCoefficient * levelPenaltyCoefficient * periodicMultiplier;
 	let isChainHeal = spellData.name === 'Chain Heal';
 	let row =`<tr>
 				<td data-sort-value="${rank}">${rank}</td>
 				<td data-sort-value="${level}">${level}</td>
 				<td data-sort-value="${amountTargets ?? 1}">${amountTargets ?? '1'}</td>
 				<td data-sort-value="${roundNumber(power, 0)}">${roundNumber(power, 0)}</td>
-				<td data-sort-value="${roundNumber(cost, 0)}">${roundNumber(cost, 0)}</td>
+				<td data-sort-value="${castMana}">${castMana}</td>
 				<td data-sort-value="${roundNumber(castTime, 1)}" style="white-space: nowrap;">${roundNumber(castTime, 1)} sec</td>
 				<td data-sort-value="${roundNumber(HpME, 1)}">${roundNumber(HpME, 1)}</td>
 				<td data-sort-value="${roundNumber(HpS, 1)}">${roundNumber(HpS, 1)}</td>
 				<td data-sort-value="${roundNumber(HES, 1)}">${roundNumber(HES, 1)}</td>`;
 	if (directCoefficient > 0 && overTimeCoefficient > 0) {
+		const multiplierLabel = directMultiplier === periodicMultiplier ? `${roundNumber(directMultiplier * 100, 1)}%` :
+			`${roundNumber(directMultiplier * 100, 1)}% direct / ${roundNumber(periodicMultiplier * 100, 1)}% periodic`;
 		row +=	`<td data-sort-value="${roundNumber(directCoefficient * 100, 1)}">${roundNumber(directCoefficient * 100, 1)}%</td>
 				<td data-sort-value="${roundNumber(overTimeCoefficient * 100, 1)}">${roundNumber(overTimeCoefficient * 100, 1)}%</td>
 				<td data-sort-value="${roundNumber(directBaseCoefficient * 100, 1)}">${roundNumber(directBaseCoefficient * 100, 1)}%</td>
 				<td data-sort-value="${roundNumber(overTimeBaseCoefficient * 100, 1)}">${roundNumber(overTimeBaseCoefficient * 100, 1)}%</td>
 				<td data-sort-value="${roundNumber(levelPenaltyCoefficient * 100, 1)}">${roundNumber(levelPenaltyCoefficient * 100, 1)}%</td>
-				<td data-sort-value="${roundNumber(talentAndBuffCoefficient * 100, 1)}">${roundNumber(talentAndBuffCoefficient * 100, 1)}%</td>
+				<td data-sort-value="${roundNumber(talentAndBuffCoefficient * 100, 1)}">${multiplierLabel}</td>
 				<td data-sort-value="${roundNumber(bonusHealingCoefficient * 100, 1)}">${roundNumber(bonusHealingCoefficient * 100, 1)}%</td>
 				`;
 	} else {
@@ -214,17 +220,10 @@ function buildChainHealRow(targetNr, rank, level, power, cost, castTime, coeffic
 }
 
 function buildSpellDescription(spell, rank) {
-	var description = spell.description;
-	let regExp = /\${([^}]+)}/g;
-	let matches = description.match(regExp);
-	if(matches){
-		for(let i = 0; i < matches.length; i++){
-			let match = matches[i];
-			let attribute = match.substring(2, matches[i].length -1);
-			description = description.replace(match, spell.ranks[rank][attribute]);
-		}
-	}
-	return description;
+	const healing = calculateHealingAmounts(getHealingPower(), spell, rank + 1);
+	return spell.description.replace(/\${([^}]+)}/g, (_, attribute) =>
+		Object.hasOwn(healing, attribute) ? roundNumber(healing[attribute], 0) : spell.ranks[rank][attribute]
+	);
 }
 
 function buildTalentTooltip(talent, rank) {
@@ -275,8 +274,7 @@ function buildTooltipHtmlForSpell(spell, rank, cssClass="", footer=""){
 	rank = Math.min(Math.max(rank - 1, 0), spell.ranks.length-1);
 	let baseCastTime = spell.ranks[rank].baseCastTime === 0 ? 'Instant' : spell.ranks[rank].baseCastTime + " sec cast";
 	baseCastTime = spell.ranks[rank].channeled ? "Channeled" : baseCastTime;
-	const averageMana = roundNumber(calculateCost(spell, rank + 1), 1);
-	const averageHealing = roundNumber(calculatePower(getHealingPower(), spell, rank + 1), 1);
+	const castMana = roundNumber(calculateCost(spell, rank + 1, false), 1);
 
 	return 	`<div class="spell-tooltip ${cssClass}">
 				<div class="header">
@@ -284,14 +282,13 @@ function buildTooltipHtmlForSpell(spell, rank, cssClass="", footer=""){
 					<span class="rank">Rank ${rank+1}</span>
 				</div>
 				<div class="requirements">
-					<span class="cost" title="Expected mana cost after applicable talent effects and refunds">Avg. mana <strong>${averageMana}</strong></span>
+				<span class="cost" title="Mana spent when you cast the spell"><strong>${castMana}</strong> Mana</span>
 					<span class="range">${spell.ranks[rank].range} yd. range</span>
 				</div>
 				<div class="cast-time">${baseCastTime}</div>
 				<div class="level">Requires Level ${spell.ranks[rank].level}</div>
-				<div class="healing-amount" title="Expected healing on the initial target, including applicable crit and healing over time">Avg. healing <strong>${averageHealing}</strong></div>
-				<p class="description">
-					<span class="base-spell-label">Base spell.</span> ${buildSpellDescription(spell, rank)}
+				<p class="description" title="Healing values include your current bonuses and show non-critical healing">
+					${buildSpellDescription(spell, rank)}
 				</p>
 				${footer}
 			</div>`

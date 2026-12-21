@@ -29,6 +29,13 @@ $(document).ready(function(){
 	$('.analysis-actions button').on('click', function() {
 		setAnalysisPanel(this.getAttribute('aria-expanded') === 'true' ? null : this.getAttribute('aria-controls'));
 	});
+	$('.detail-views button').on('click', function() {
+		if(this.getAttribute('aria-pressed') === 'true')return;
+		for(const button of document.querySelectorAll('.detail-views button')){
+			button.setAttribute('aria-pressed', String(button === this));
+		}
+		refreshTooltip();
+	});
 	$('.analysis-panel [data-minimize]').on('click', function() {
 		const id = this.closest('.analysis-panel').id;
 		setAnalysisPanel(null);

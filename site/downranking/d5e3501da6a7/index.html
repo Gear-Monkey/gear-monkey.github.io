@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>Ozgar’s Forever Downranking Calculator</title>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/main.css'>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/checkbox.css'>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/spelltooltip.css'>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/talent.css'>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/buff.css'>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/modal.css'>
+		<link rel="stylesheet" type="text/css" href='assets/stylesheets/chart.css'>
+		<link rel="stylesheet" type="text/css" href="assets/stylesheets/jquery.modal.min.css" />
+		<meta name="apple-mobile-web-app-title" content="WoW DR" />
+		<script src="assets/javascripts/jquery-3.4.1.min.js"></script>
+		<script src="assets/javascripts/chart.js"></script>
+		<script src="assets/javascripts/htmlBuilder.js"></script>
+		<script src="assets/javascripts/utils.js"></script>
+		<script src="assets/javascripts/calculations.js"></script>
+		<script src="assets/javascripts/main.js"></script>
+		<script src="assets/javascripts/chartBuilder.js"></script>
+		<script src="assets/javascripts/jquery.tablesort.js"></script>
+		<script src="assets/javascripts/jquery.modal.min.js"></script>
+
+ <link rel="stylesheet" href="embed.css">
+ <script src="embed.js" defer></script>
+</head>
+<body id="classic-body" class="forever">
+ <main>
+  <p id="gear-stats-note" class="hidden">Healing Power and Spell Crit from your current set.</p>
+  <p id="load-error" class="hidden" role="alert">The calculator could not load. Close it and try reloading Gear Monkey.</p>
+  <div id="character-info-container">
+			<div class="character-info">
+				<label for="level">Character Level</label>
+				<span>
+					<input id="level" type="number" min="1" max="60" value="60" onChange="refreshTooltip();">
+				</span>
+			</div>
+			<div class="character-info">
+				<label for="healing">Healing Power</label>
+				<span>
+					<input id="healing" type="number" min="0" max="5000" value="0" step="any" onChange="refreshTooltip();">
+				</span>
+			</div>
+			<div class="character-info">
+				<label for="crit-chance">Spell Crit</label>
+				<span>
+					<input id="crit-chance" type="number" min="0" max="100" value="0" step="any" onChange="refreshTooltip()"><span>%</span>
+				</span>
+			</div>
+		<div class="aq-tome-container">
+				<label class="checkbox-container" title="Check this if you want the suggestion to consider AQ20 spell tablets.">Ahn'Qiraj released?
+					<input id="aq-tome" type="checkbox" name="tome" value="tome" onChange="refreshTooltip()">
+					<span class="checkmark-background"></span>
+					<span class="checkmark"></span>
+				</label>
+		</div>
+		</div>
+		<div id="class-selection">
+			<h4 class="header">Pick a class</h4>
+			<div class="navbar">
+				<a role="button" tabindex="0" class="wow-class icon-medium" id="druid" title="Druid" aria-label="Druid" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_druid.jpg)" onClick="onClassClicked(this);"></a>
+				<a role="button" tabindex="0" class="wow-class icon-medium" id="paladin" title="Paladin" aria-label="Paladin" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_paladin.jpg)" onClick="onClassClicked(this);"></a>
+				<a role="button" tabindex="0" class="wow-class icon-medium" id="priest" title="Priest" aria-label="Priest" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_priest.jpg)" onClick="onClassClicked(this);"></a>
+				<a role="button" tabindex="0" class="wow-class icon-medium" id="shaman" title="Shaman" aria-label="Shaman" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_shaman.jpg)" onClick="onClassClicked(this);"></a>
+			</div>
+		</div>	
+		<div id="spell-specification-loader" class="loader loader-small hidden"></div>
+		<div id="spell-specification-content">
+			<div class="downranking-settings">
+			<div class="healing-priority">
+				<label for="healing-priority">Adjust the slider to favor HpM or HpS as you see fit.</label>
+				<input id="healing-priority" type="range" min="0" max="10" step="1" value="5" aria-describedby="healing-priority-labels">
+				<div id="healing-priority-labels" class="priority-labels">
+					<span title="Healing per mana">HpM</span><output id="healing-priority-value" for="healing-priority">Balanced</output><span title="Healing per second">HpS</span>
+				</div>
+			</div>
+			<div id="talent-selection" class="hidden">
+				<h4 class="header">Fill out your talents</h4>
+				<p class="talent-help">Left-click to add a rank. Right-click to remove one. Hold Shift for max or zero.</p>
+				<div class="navbar"></div>
+			</div>
+			<div id="buff-selection" class="hidden">
+				<h4 class="header">Select active buffs</h4>
+				<div class="navbar"></div>
+			</div>
+			</div>
+			<div id="spell-selection" class="hidden">
+				<h4 class="header">Pick a spell</h4>
+				<div class="navbar">
+				</div>
+			</div>
+			<div id="result" class="hidden">
+				<div class="downranking-recommendation">
+				<h4 class="header">Recommended rank with the highest <a href="#" onClick="$('#info-modal').modal({showClose:false}); return false;" title="Click to show how HES is calculated">Healing Efficiency Score</a></h4>
+				<div id="tooltip"></div>
+				<div class="analysis-actions">
+					<button type="button" aria-controls="details-panel" aria-expanded="false">Details</button>
+					<button type="button" aria-controls="compare-panel" aria-expanded="false">Compare</button>
+				</div>
+				</div>
+ <section id="details-panel" class="analysis-panel" aria-labelledby="details-heading" hidden>
+		<div class="content">
+			<header class="analysis-heading">
+				<h5 id="details-heading"><span id="details-spell">Spell</span> details</h5>
+				<button type="button" data-minimize aria-label="Minimize details">Minimize</button>
+			</header>
+			<div class="experts-notes">
+				<h3>Veterans's notes</h3>
+				<p class="note"></p>
+				<div class="author"> - <span class="name yellow"></span></br>
+					<span class="desc"></span>
+				</div>
+			</div>
+			<div class="detail-views" role="group" aria-label="Spell details view">
+				<button type="button" data-details-view="tables" aria-controls="details-tables" aria-pressed="true">Tables</button>
+				<button type="button" data-details-view="hpm-rank" aria-controls="details-chart" aria-pressed="false">HpM by rank</button>
+				<button type="button" data-details-view="hpm-power" aria-controls="details-chart" aria-pressed="false">HpM by healing power</button>
+				<button type="button" data-details-view="hes-power" aria-controls="details-chart" aria-pressed="false">Efficiency by healing power</button>
+				<button type="button" data-details-view="hps-power" aria-controls="details-chart" aria-pressed="false">HpS by healing power</button>
+			</div>
+			<div id="details-tables">
+				<div class="table-container" id="spell-table"></div>
+				<div class="table-container" id="breakpoints"></div>
+			</div>
+			<div id="details-chart" class="chart-container" hidden>
+				<canvas id="details-plot" role="img" class="chart"></canvas>
+			</div>
+		</div>
+	</section>
+	<section id="compare-panel" class="analysis-panel" aria-labelledby="compare-heading" hidden>
+		<div class="content">
+			<header class="analysis-heading">
+				<h5 id="compare-heading">Compare spells</h5>
+				<button type="button" data-minimize aria-label="Minimize comparison">Minimize</button>
+			</header>
+			<p>Choose two spells and their ranks to compare healing, mana cost, HpM, HpS, and Healing Efficiency Score using your current settings.</p>
+			<div id="compare-container">
+				 <div id="col1" class="column">
+				 	<div id="first-class" class="compare-class-select">
+				 		<div class="navbar">
+							<a role="button" tabindex="0" class="wow-class icon-medium" id="druid1" title="Druid" aria-label="Druid" data-class-name="druid" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_druid.jpg)" onClick="onClassCompareClicked(this)"></a>
+							<a role="button" tabindex="0" class="wow-class icon-medium" id="paladin1" title="Paladin" aria-label="Paladin" data-class-name="paladin" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_paladin.jpg)" onClick="onClassCompareClicked(this)"></a>
+							<a role="button" tabindex="0" class="wow-class icon-medium" id="priest1" title="Priest" aria-label="Priest" data-class-name="priest" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_priest.jpg)" onClick="onClassCompareClicked(this)"></a>
+							<a role="button" tabindex="0" class="wow-class icon-medium" id="shaman1" title="Shaman" aria-label="Shaman" data-class-name="shaman" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_shaman.jpg)" onClick="onClassCompareClicked(this)"></a>
+						</div>
+					</div>
+					<div class="compare-spell-select hidden">
+						<div id="first-spell" class="navbar"></div>
+					</div>
+					<div class="compare-rank-select hidden">
+						<label class="yellow" for="first-spell-rank">Rank</label>
+						<input id="first-spell-rank" title="Input your desired rank" type="number" min="1" max="11" value="1" onChange="refreshComparison()">
+					</div>
+					<div id="compare-left-result" class="compare-result hidden"></div>
+				 </div>
+				 <div id="col2outer">
+					 <div id="col2mid">
+					 	<h4>VS</h4>
+					 </div>
+					 <div id="col2side" class="column">
+					 	<div id="second-class" class="compare-class-select">
+					 		<div class="navbar">
+								<a role="button" tabindex="0" class="wow-class icon-medium" id="druid2" title="Druid" aria-label="Druid" data-class-name="druid" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_druid.jpg)" onClick="onClassCompareClicked(this)"></a>
+								<a role="button" tabindex="0" class="wow-class icon-medium" id="paladin2" title="Paladin" aria-label="Paladin" data-class-name="paladin" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_paladin.jpg)" onClick="onClassCompareClicked(this)"></a>
+								<a role="button" tabindex="0" class="wow-class icon-medium" id="priest2" title="Priest" aria-label="Priest" data-class-name="priest" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_priest.jpg)" onClick="onClassCompareClicked(this)"></a>
+								<a role="button" tabindex="0" class="wow-class icon-medium" id="shaman2" title="Shaman" aria-label="Shaman" data-class-name="shaman" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/class_shaman.jpg)" onClick="onClassCompareClicked(this)"></a>
+							</div>
+						</div>
+						<div class="compare-spell-select hidden">
+							<div id="second-spell" class="navbar"></div>
+						</div>
+						<div class="compare-rank-select hidden">
+							<label class="yellow" for="second-spell-rank">Rank</label>
+							<input id="second-spell-rank" title="Input your desired rank" type="number" min="1" max="11" value="1" onChange="refreshComparison()">
+						</div>
+						<div id="compare-right-result" class="compare-result hidden"></div>
+					 </div>
+				 </div>
+				<div class="footer">
+					<div class="chart-container" hidden>
+						<canvas id="radar-chart" class="chart" width="400" height="400"></canvas>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+			</div>
+		</div>
+ </main>
+ <footer class="calculator-credits">
+  <a href="https://wowdownrank.forever.ozgar.se/" target="_blank" rel="noopener noreferrer">Ozgar’s Forever Downranking Calculator</a>
+  <span aria-hidden="true"> · </span><a href="NOTICE.txt" target="_blank" rel="noopener">Source and license</a>
+ </footer>
+ <div id="info-modal" class="modal">
+  <div class="background"></div>
+  <div class="content">
+   <h2 class="title">Healing Efficiency Score</h2>
+   <p>The calculator recommends the spell rank with the highest combined mana efficiency and healing throughput. Use the slider above the talent section to change how much each factor counts.</p>
+   <span class="btn"><a href="#" rel="modal:close">Close</a></span>
+  </div>
+ </div>
+	
+</body>
+</html>

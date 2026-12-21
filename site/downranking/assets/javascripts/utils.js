@@ -264,9 +264,16 @@ function renderSpellDetails(spell){
  details.find('.experts-notes .author').toggle(!!note?.author?.name);
  details.find('.experts-notes .author .name').text(note?.author?.name || '');
  details.find('.experts-notes .author .desc').text(note?.author?.description || '');
- buildSpellTable(spell, getHealingPower());
- buildBreakpointsTable(spell);
- buildSpellCharts(spell);
+ const view = details.find('.detail-views [aria-pressed="true"]').attr('data-details-view');
+ const showTables = view === 'tables';
+ details.find('#details-tables').prop('hidden', !showTables);
+ details.find('#details-chart').prop('hidden', showTables);
+ if(showTables){
+  buildSpellTable(spell, getHealingPower());
+  buildBreakpointsTable(spell);
+ }else{
+  buildSpellChart(spell, view);
+ }
 }
 
 function getSliderValues(){

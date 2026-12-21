@@ -19,8 +19,6 @@ main .talent-icon { margin-bottom: 8px; }
 [role="button"]:focus-visible { outline: 2px solid #f2ca78; outline-offset: 2px; }
 .calculator-credits { display: block; box-sizing: border-box; padding: 8px; font-size: .8rem; }
 #tooltip, #tooltip .spell-tooltip { box-sizing: border-box; max-width: 100%; }
-.spell-tooltip .healing-amount { color: #c7e69b; }
-.spell-tooltip .base-spell-label { color: #cbc3b5; }
 .spell-tooltip :is(.cast-time,.level) { display: inline-block; font-size: .82em; }
 .spell-tooltip .level { margin-inline-start: 6px; }
 .spell-tooltip .description { margin: 4px 0 2px; }
@@ -46,8 +44,11 @@ body .modal .content { width: auto; height: auto; max-height: 77vh; padding: 10p
 .priority-labels output { color: #f2ca78; }
 #result { display: block; }
 .analysis-actions { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
-.analysis-actions button, .analysis-heading button { background: #30393a; border: 1px solid #967747; border-radius: 4px; color: #f5ead2; cursor: pointer; font: inherit; padding: 5px 12px; }
-.analysis-actions button[aria-expanded="true"], .analysis-actions button:hover, .analysis-heading button:hover { background: #423522; }
+.analysis-actions button, .analysis-heading button, .detail-views button { background: #30393a; border: 1px solid #967747; border-radius: 4px; color: #f5ead2; cursor: pointer; font: inherit; padding: 5px 12px; }
+.analysis-actions button[aria-expanded="true"], .analysis-actions button:hover, .analysis-heading button:hover, .detail-views button:hover { background: #423522; }
+.detail-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 12px; }
+.detail-views button { font-size: .85rem; }
+.detail-views button[aria-pressed="true"] { background: #423522; border-color: #f2ca78; }
 .analysis-panel { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #967747; border-radius: 4px; background: #202526; text-align: center; }
 .analysis-panel[hidden], .analysis-panel [hidden] { display: none !important; }
 .analysis-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; height: auto; margin-bottom: 8px; }
@@ -58,8 +59,8 @@ body .modal .content { width: auto; height: auto; max-height: 77vh; padding: 10p
 .analysis-panel table { margin-top: 4px; padding: 4px 6px; font-size: .82rem; }
 .analysis-panel table :is(th,td) { padding: 1px 4px; }
 .analysis-panel table td { text-align: center; white-space: nowrap; }
-.detail-visuals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); align-items: center; gap: 8px; }
-body .analysis-panel .chart-container { position: relative; min-height: 0; min-width: 0; height: clamp(176px, 30vw, 220px); }
+body .analysis-panel .chart-container { position: relative; min-height: 0; min-width: 0; height: 224px; margin-inline: auto; }
+body .analysis-panel #details-chart { max-width: 55rem; height: clamp(320px, 40vw, 360px); }
 .analysis-panel > .content > p { margin: 6px auto 10px; }
 .analysis-panel #compare-container { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(235px,100%),1fr)); gap: 12px; background: transparent; text-align: center; }
 .analysis-panel #compare-container :is(#col1,#col2outer,#col2side) { float: none; width: auto; min-width: 0; }
@@ -76,7 +77,7 @@ body .analysis-panel .chart-container { position: relative; min-height: 0; min-w
  .downranking-settings { grid-column: 1; grid-row: 1 / span 2; }
  #spell-selection { grid-column: 2; grid-row: 1; }
  #result { display: contents; }
- #result:has(.analysis-panel:not([hidden])) #tooltip :is(.description,.cast-time,.level) { display: none; }
+ #result:has(.analysis-panel:not([hidden])) #tooltip :is(.cast-time,.level) { display: none; }
  .downranking-recommendation { grid-column: 2; grid-row: 2; }
  .analysis-panel { grid-column: 1 / -1; }
  .analysis-heading { display: grid; grid-template-columns: 1fr auto 1fr; }
@@ -85,7 +86,6 @@ body .analysis-panel .chart-container { position: relative; min-height: 0; min-w
  .analysis-panel #compare-container { grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center; }
  .analysis-panel #compare-container .footer { grid-column: 2; grid-row: 1; }
  .analysis-panel #compare-container #col2outer { grid-column: 3; grid-row: 1; }
- body .analysis-panel .chart-container { height: 164px; }
 }
 @media (max-width: 600px) {
  #character-info-container { gap: 4px 8px; }
