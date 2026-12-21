@@ -13,6 +13,7 @@ main .header { margin: 16px 0 8px; }
 main .icon-medium { width: 42px; height: 42px; }
 main .talent-icon { margin-bottom: 8px; }
 .talent-icon:hover, .talent-icon:focus-within { z-index: 2; }
+.talent-icon .talent-tooltip { pointer-events: none; }
 .talent-icon:focus-within .talent-tooltip, .buff-icon:focus-within .buff-tooltip { visibility: visible; }
 [role="button"]:focus-visible { outline: 2px solid #f2ca78; outline-offset: 2px; }
 .calculator-credits { display: block; box-sizing: border-box; padding: 12px; font-size: .8rem; }

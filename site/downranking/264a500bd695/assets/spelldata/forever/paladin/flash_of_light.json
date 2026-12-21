@@ -1,0 +1,84 @@
+{
+	"class":"paladin",
+	"name":"Flash of Light",
+	"type":"heal",
+	"description":"Heals friendly target for ${powerMin} to ${powerMax}.",
+	"notes": [
+		{
+			"author": {
+				"name": "",
+				"description": ""
+			},
+			"note": ""
+		}
+	],
+	"critable":true,
+	"ranks":[
+		{	"rank":1,
+			"level":20,
+			"cost":35,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":47,
+			"powerMax":55,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":2,
+			"level":26,
+			"cost":50,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":68,
+			"powerMax":77,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":3,
+			"level":34,
+			"cost":70,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":103,
+			"powerMax":115,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":4,
+			"level":42,
+			"cost":90,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":151,
+			"powerMax":170,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":5,
+			"level":50,
+			"cost":115,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":221,
+			"powerMax":247,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		},
+		{	"rank":6,
+			"level":58,
+			"cost":140,
+			"range":40,
+			"baseCastTime":1.5,
+			"powerMin":291,
+			"powerMax":325,
+			"tickFrequency":0,
+			"tickDuration":0,
+			"tickPower":0
+		}
+	]
+}
