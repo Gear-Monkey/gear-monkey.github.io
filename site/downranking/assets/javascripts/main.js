@@ -18,9 +18,12 @@ $(document).ready(function(){
 			if(event.button === 0)updateTalent(this, 1, event.shiftKey);
 		})
 		.on('pointerdown', '.talent-icon', function(event) {
-			if(event.button !== 2)return;
-			event.preventDefault();
-			updateTalent(this, -1, event.shiftKey);
+			if (event.button === 2) {
+				event.preventDefault();
+				updateTalent(this, -1, event.shiftKey);
+			} else if (event.button === 0 && event.shiftKey) {
+				event.preventDefault();
+			}
 		})
 		.on('contextmenu', '.talent-icon', event => event.preventDefault());
 	$('.analysis-actions button').on('click', function() {

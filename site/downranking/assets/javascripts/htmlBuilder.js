@@ -326,7 +326,7 @@ function buildTalentHtmlForClass(talentData){
 function buildTalentIcon(className, talentData, rank){
 	return `<div id="talent-${talentData.name}" class="talent-icon" data-class-name="${className}" data-talent='${JSON.stringify(talentData)}' data-current-rank="${rank}">
 				<span class="talent-tooltip">${buildTalentTooltip(talentData, rank)}</span>
-				<img style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/${talentData.image})"></img>
+				<img draggable="false" style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/${talentData.image})"></img>
 				<del></del>
 				<a role="button" tabindex="0" title="${toTitleCase(talentData.name)}" aria-label="${toTitleCase(talentData.name)}"></a>
 				<div class="icon-border ${rank === talentData.maxRank ? "maxed" : ""}"></div>

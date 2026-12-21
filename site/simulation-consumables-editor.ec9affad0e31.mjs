@@ -1,7 +1,7 @@
-import {createNode as node} from "./ui.e29ca3f736af.mjs";
-import {editorButton as button,simHoverTooltip,simIcon} from "./simulation-editor-controls.e29ca3f736af.mjs";
-import {simConsumeFields,simConsumeOptions,simItemAvailable} from "./simulation-config.e29ca3f736af.mjs";
-import {orderSimConsumables} from "./simulation-consumable-order.e29ca3f736af.mjs";
+import {createNode as node} from "./ui.ec9affad0e31.mjs";
+import {editorButton as button,simHoverTooltip,simIcon} from "./simulation-editor-controls.ec9affad0e31.mjs";
+import {simConsumeFields,simConsumeOptions,simItemAvailable} from "./simulation-config.ec9affad0e31.mjs";
+import {orderSimConsumables} from "./simulation-consumable-order.ec9affad0e31.mjs";
 
 const sections=[
  ["Potions",4,["resourcePotId","defensivePotId","offensivePotId","potions"]],

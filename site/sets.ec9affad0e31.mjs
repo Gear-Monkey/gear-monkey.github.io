@@ -1,4 +1,4 @@
-import {selectedEnchant} from "./enchants.e29ca3f736af.mjs";
+import {selectedEnchant} from "./enchants.ec9affad0e31.mjs";
 
 export function readSharedBuild(hash) {
   if (!hash || hash.length > 250000) return null;
