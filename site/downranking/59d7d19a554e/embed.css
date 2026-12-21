@@ -1,4 +1,5 @@
 html, body { display: block; }
+html { scrollbar-gutter: stable both-edges; }
 body.forever { background: #161c1d; }
 main { padding: 10px 12px 12px; }
 #gear-stats-note, .talent-help { margin: 0 0 6px; color: #cbc3b5; font-size: .85rem; }
