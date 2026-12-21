@@ -59,6 +59,9 @@ h3{font-size:13px;letter-spacing:.09em;color:#dfbf84}
 .character-picker-trigger::-webkit-details-marker{display:none}
 .character-picker-options{position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:5;display:grid;gap:5px;min-width:100%;width:max-content;max-height:min(18rem,45vh);overflow:auto;padding:5px;border:1px solid #a38553;border-radius:3px;background:linear-gradient(180deg,#343832,#1a1f1e);box-shadow:0 7px 14px #0009}
 .character-picker-options .character-choice{width:100%;text-align:left}
+.character-race-heading{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px}
+.character-race-filter{gap:5px;font-size:11px;cursor:pointer}
+.character-race-filter input[type=checkbox]{width:13px;height:13px;margin:0}
 .panelhead{background:linear-gradient(180deg,#4b5353 0%,#343d40 12%,#252d30 86%,#171c1e 100%);border-bottom:2px solid #907145;box-shadow:inset 0 1px #d4b57c55,0 2px 5px #0005}
 .filterblock{border-bottom-color:#77613e}
 .notice{border-color:#95774b;background:linear-gradient(110deg,#3c3022,#29281f);color:#e5d0ac;border-radius:3px;box-shadow:inset 0 0 0 1px #141617,0 2px 6px #0006}
@@ -458,11 +461,17 @@ try {
   <summary class="character-choice selected character-picker-trigger" aria-labelledby="character-spec-label character-spec-value"></summary>
   <div class="character-picker-options" role="group" aria-labelledby="character-spec-label"></div>
  </details></div>
- <div class="character-field"><h3 id="character-race-label">Race</h3><details class="character-picker" name="character-picker" id="character-race">
-  <summary class="character-choice selected character-picker-trigger" aria-labelledby="character-race-label character-race-value"></summary>
-  <div class="character-picker-options" role="group" aria-labelledby="character-race-label"></div>
+ <div class="character-field character-race-controls">
+  <div class="character-race-heading"><h3 id="character-race-label">Race</h3><label class="check character-race-filter"><input id="race-current-faction" type="checkbox" aria-controls="character-race-options"> Current faction only</label></div>
+  <details class="character-picker" name="character-picker" id="character-race">
+   <summary class="character-choice selected character-picker-trigger" aria-labelledby="character-race-label character-race-value"></summary>
+   <div class="character-picker-options" id="character-race-options" role="group" aria-labelledby="character-race-label"></div>
+  </details>
+ </div>
+ <div class="character-field"><h3 id="character-faction-label">Faction</h3><details class="character-picker" name="character-picker" id="character-faction">
+  <summary class="character-choice selected character-picker-trigger" aria-labelledby="character-faction-label character-faction-value"></summary>
+  <div class="character-picker-options" role="group" aria-labelledby="character-faction-label"></div>
  </details></div>
- <div class="character-field"><h3 id="character-faction-label">Faction</h3><div class="character-choices" id="character-faction" role="group" aria-labelledby="character-faction-label"></div></div>
 </section>
 
 <main class="layout">
@@ -661,4 +670,4 @@ try {
  <p id="downranking-loading" role="status" hidden>Loading calculator…</p>
  <iframe id="downranking-frame" title="Ozgar’s healing downranking calculator"></iframe>
 </dialog>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.6b0bdd418b12.mjs"></script></body></html>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">Share current set</h2><button data-close>Close</button></div><div class="share-fields"><label for="share-link">Build link</label><input id="share-link" type="text" readonly><div class="share-actions"><button id="copy-link" type="button">Copy link</button><a class="wowsims-link" id="open-wowsims-share" href="https://www.wowsims.com/forever/" target="_blank" rel="noopener noreferrer" aria-describedby="share-feedback">WoWSims</a><button id="export-wowsims" type="button">Copy WoWSims JSON</button></div><span id="share-feedback" class="share-status" role="status"></span><div id="wowsims-export-panel" hidden><label for="wowsims-export-text">WoWSims gear JSON</label><p>In WoWSims, choose Import &rarr; JSON and paste the gear export.</p><textarea id="wowsims-export-text" readonly spellcheck="false"></textarea><div class="share-actions"><button id="copy-wowsims" type="button">Copy export</button></div><span id="wowsims-feedback" class="share-status" role="status"></span></div></div></dialog><div id="tooltip" class="tip" role="tooltip"></div><script type="module" src="./app.68d4725f62a4.mjs"></script></body></html>
