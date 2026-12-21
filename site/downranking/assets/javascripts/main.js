@@ -6,8 +6,21 @@ const delay = ms => new Promise(res => setTimeout(res, ms));
 
 $(document).ready(function(){
 	initMobile();
-	initRangeSliders();
-
+	const slider = document.getElementById("healing-priority");
+	slider.addEventListener("input", () => {
+		updateHealingPriority(slider);
+		refreshTooltip(false);
+	});
+	slider.addEventListener("change", () => refreshTooltip());
+	updateHealingPriority(slider);
+	$('.analysis-actions button').on('click', function() {
+		setAnalysisPanel(this.getAttribute('aria-expanded') === 'true' ? null : this.getAttribute('aria-controls'));
+	});
+	$('.analysis-panel [data-minimize]').on('click', function() {
+		const id = this.closest('.analysis-panel').id;
+		setAnalysisPanel(null);
+		document.querySelector(`[aria-controls="${id}"]`).focus();
+	});
 });
 
 async function onClassClicked(elem){
@@ -53,45 +66,28 @@ function onSpellClicked(elem){
 	}
 }
 
-function onClassCompareClicked(elem) {
+async function onClassCompareClicked(elem) {
 	let target = $(elem);
 	let navbar = target.closest('.navbar');
 	let column = target.closest('.column');
 	let container = column.find('.compare-spell-select');
 	column.find('.compare-result').addClass('hidden');
+	container.addClass('hidden').find('.navbar').empty();
+	column.find('.compare-rank-select').addClass('hidden');
 	if(target.hasClass('active')){
 		target.removeClass('active');
-		container.addClass("hidden");
-		column.find('.compare-rank-select').addClass("hidden");
-
 	} else {
 		navbar.find('.active').each(function(){ 
 			$(this).removeClass("active");
 		});
 		target.addClass('active');
 		let className = target.data('class-name');
-		showSpellSelectionFor(className, 'onSpellCompareClicked(this)', container);
-		column.find('.compare-rank-select').removeClass("hidden");
+		const staging = $('<div><div class="navbar"></div></div>');
+		await showSpellSelectionFor(className, 'onSpellCompareClicked(this)', staging);
+		staging.find('.wow-spell').removeAttr('id');
+		if(target.hasClass('active'))container.removeClass('hidden').find('.navbar').html(staging.find('.navbar').html());
 	}
-	refreshRadarChart();
-}
-
-function onSpellRankChanged(elem) {
-	let target = $(elem);
-	let column = target.closest('.column');
-	let spell = column.find('.wow-spell.active');
-	let resultContainer= column.find('.compare-result');
-	let className = spell.data('class-name');
-	let spellName = spell.data('spell-name');
-	let spellRank = $(elem).val();
-	params = {
-		target: `#${resultContainer.attr('id')}`,
-		rank: spellRank,
-		class: "small",
-		result_container: `#${resultContainer.attr('id')}`,
-	}
-	loadSpellData(className, spellName, updateTooltip, params);
-	refreshRadarChart();
+	await refreshComparison();
 }
 
 function onSpellCompareClicked(elem) {
@@ -99,9 +95,6 @@ function onSpellCompareClicked(elem) {
 	let navbar = target.closest('.navbar');
 	let column = target.closest('.column');
 	let resultContainer= column.find('.compare-result');
-	let className = target.data('class-name');
-	let spellName = target.data('spell-name');
-	let spellRank = column.find('.compare-rank-select input[type="number"]').val();
 
 	if(target.hasClass('active')){
 		target.removeClass('active');
@@ -112,45 +105,7 @@ function onSpellCompareClicked(elem) {
 	} else {
 		navbar.find('.active').each(function(){ $(this).removeClass("active");});
 		target.addClass('active');
-		params = {
-			target: `#${resultContainer.attr('id')}`,
-			rank: spellRank,
-			class: "small",
-			result_container: `#${resultContainer.attr('id')}`,
-		}
 		column.find('.compare-rank-select').removeClass("hidden");
-		loadSpellData(className, spellName, updateTooltip, params);
 	}
-	refreshRadarChart();
-}
-
-function initRangeSliders(){
-	$('input[type="range"]').rangeslider({
-
-    // Feature detection the default is `true`.
-    // Set this to `false` if you want to use
-    // the polyfill also in Browsers which support
-    // the native <input type="range"> element.
-    polyfill: false,
-
-    // Default CSS classes
-    rangeClass: 'rangeslider',
-    disabledClass: 'rangeslider--disabled',
-    horizontalClass: 'rangeslider--horizontal',
-    verticalClass: 'rangeslider--vertical',
-    fillClass: 'rangeslider__fill',
-    handleClass: 'rangeslider__handle',
-
-    // Callback function
-    onInit: function() {},
-
-    // Callback function
-    onSlide: function(position, value) {
-    },
-
-    // Callback function
-    onSlideEnd: function(position, value) {
-		refreshDetailsModal();
-    }
-});
+	return refreshComparison();
 }

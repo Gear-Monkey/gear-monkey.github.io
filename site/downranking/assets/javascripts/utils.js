@@ -15,45 +15,73 @@ function initMobile() {
 	}
 }
 
-async function refreshTooltip(){
-	let className = getSelectedClassName();
-	let spellName = getSelectedSpellName();
-	if(className && spellName){
-		params = {
-			footer:	`<span class="btn">
-						<a href="#" onClick="openModal('details-modal')">Detailed Overview</a>
-					</span>
-					<span class="btn pull-right">
-						<a href="#" onClick="openModal('compare-modal')">Compare</a>
-					</span>`,
-			target: '#tooltip',
-			result_container: '#result'
-		}
-		await loadSpellData(className, spellName, updateTooltip, params);
-	}
+async function refreshTooltip(refreshPanels = true){
+ const className = getSelectedClassName(), spellName = getSelectedSpellName();
+ if(!className || !spellName)return;
+ const spell = await loadSpellData(className, spellName);
+ if(className !== getSelectedClassName() || spellName !== getSelectedSpellName())return;
+ const rank = calculateMostEfficientRank(getHealingPower(), spell);
+ $('#tooltip').html(buildTooltipHtmlForSpell(spell, rank));
+ showResult('#result');
+ if(!refreshPanels)return;
+ if(!document.getElementById('details-panel').hidden)renderSpellDetails(spell);
+ await refreshComparison();
 }
 
-function refreshRadarChart(){
-	let spellNames = [];
-	let classNames = [];
-	let spellRanks = [];
-	let firstSpell = $('#first-spell:visible .active');
-	let secondSpell = $('#second-spell:visible .active');
-	let chartContainer = $('.chart-container');
-	chartContainer.hide();
-	if(firstSpell.length > 0) {
-		spellNames.push(firstSpell.data('spell-name'));
-		classNames.push(firstSpell.data('class-name'));
-		spellRanks.push($('#first-spell-rank').val());
-		chartContainer.show();
-	}
-	if(secondSpell.length > 0) {
-		spellNames.push(secondSpell.data('spell-name'));
-		classNames.push(secondSpell.data('class-name'));
-		spellRanks.push($('#second-spell-rank').val());
-		chartContainer.show();
-	}
-	buildCompareRadarChart(spellNames, classNames, spellRanks);
+function updateHealingPriority(slider){
+ const value = slider.valueAsNumber;
+ const label = value === 0 ? 'HpM only' : value === 10 ? 'HpS only' : value === 5 ? 'Balanced' : value < 5 ? 'Favor HpM' : 'Favor HpS';
+ document.getElementById('healing-priority-value').textContent = label;
+ slider.setAttribute('aria-valuetext', value > 0 && value < 10 && value !== 5 ? label + ', ' + Math.abs(value - 5) + ' of 5' : label);
+}
+
+async function setAnalysisPanel(id){
+ for(const button of document.querySelectorAll('.analysis-actions button')){
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  panel.hidden = panel.id !== id;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+ }
+ if(id === 'details-panel')await refreshTooltip();
+ if(id !== 'compare-panel')return;
+ if(document.querySelector('#first-spell .active')){
+  await refreshComparison();
+  return;
+ }
+ const className = getSelectedClassName(), spellName = getSelectedSpellName();
+ if(!className || !spellName)return;
+ const classButton = document.getElementById(className + '1');
+ if(!classButton.classList.contains('active'))await onClassCompareClicked(classButton);
+ const spellButton = document.querySelector('#first-spell [data-spell-name="' + spellName + '"]');
+ if(!spellButton || document.getElementById('compare-panel').hidden || document.querySelector('#first-spell .active'))return;
+ const spell = await loadSpellData(className, spellName);
+ if(document.getElementById('compare-panel').hidden || !spellButton.isConnected || document.querySelector('#first-spell .active'))return;
+ document.getElementById('first-spell-rank').value = calculateMostEfficientRank(getHealingPower(), spell);
+ await onSpellCompareClicked(spellButton);
+}
+
+async function refreshComparison(){
+ const panel = document.getElementById('compare-panel');
+ if(panel.hidden)return;
+ const selected = [...panel.querySelectorAll('.compare-spell-select .wow-spell.active')];
+ const spellData = await Promise.all(selected.map(button => loadSpellData(button.dataset.className, button.dataset.spellName)));
+ if(panel.hidden)return;
+ const current = [...panel.querySelectorAll('.compare-spell-select .wow-spell.active')];
+ if(current.length !== selected.length || current.some((button, index) => button !== selected[index]))return;
+ const entries = selected.flatMap((button, index) => {
+  const spell = spellData[index], column = button.closest('.column');
+  const input = column.querySelector('.compare-rank-select input');
+  const result = column.querySelector('.compare-result');
+  const maximum = spell.ranks.filter(rank => rank.level <= getCharacterLevel() && (getAqReleased() || !rank.tablet)).length;
+  result.classList.toggle('hidden', maximum === 0);
+  if(maximum === 0)return [];
+  input.max = maximum;
+  const rank = Math.min(maximum, Math.max(1, Math.trunc(input.valueAsNumber || 1)));
+  input.value = rank;
+  result.innerHTML = buildTooltipHtmlForSpell(spell, rank, 'small');
+  return [{spell, rank}];
+ });
+ panel.querySelector('.chart-container').hidden = entries.length === 0;
+ if(entries.length)buildCompareRadarChart(entries);
 }
 
 function updateTalent(elem){
@@ -87,16 +115,6 @@ function updateTalent(elem){
 	talentTooltip.html(buildTalentTooltip(talentData, currentRank));
 	bubble.html(currentRank);
 	refreshTooltip();
-}
-
-function updateTooltip(spellData, params){
-	let rank = params.rank;
-	if(!rank) {
-		rank = calculateMostEfficientRank(getHealingPower(), spellData);
-		$('#first-spell-rank').val(rank);
-	}
-	$(params.target).html(buildTooltipHtmlForSpell(spellData, rank, params.class, params.footer));
-	showResult(params.result_container);
 }
 
 function mobileAlignTooltipCenter(selector) {
@@ -156,6 +174,7 @@ function setRandomBackground() {
 
 function hideResult(){
 	$('#result').addClass("hidden");
+	setAnalysisPanel(null);
 }
 
 function showResult(id){
@@ -184,11 +203,11 @@ function getSpirit(){
 }
 
 function getSelectedClassName(){
-	return $('.wow-spell.active').data('class-name');
+	return $('#spell-selection .wow-spell.active').data('class-name');
 }
 
 function getSelectedSpellName(){
-	return $('.wow-spell.active').data('spell-name');
+	return $('#spell-selection .wow-spell.active').data('spell-name');
 }
 
 function getCharacterLevel(){
@@ -255,86 +274,23 @@ function highlightMaxValue(tableid){
 	}
 }
 
-function openModal(id){
-	$(`#${id}`).modal({
-		showClose: false
-	});
-	if(id === 'details-modal'){
-		loadDetailsModalContent();
-	}
-	if(id === 'compare-modal'){
-		setTimeout(
-			function() {
-				if($(`#${getSelectedClassName()}1.active`).length === 0){
-					eventFire(document.getElementById(`${getSelectedClassName()}1`), 'click');
-				}
-			}, 250);
-		setTimeout(
-			function() {
-				eventFire($('#first-spell').find(`[data-spell-name="${getSelectedSpellName()}"]`).get(0), 'click');
-			}, 500);
-		setTimeout(
-			function() {
-				if($('#first-spell').find(`.active[data-spell-name="${getSelectedSpellName()}"]`).length === 0){
-					eventFire($('#first-spell').find(`[data-spell-name="${getSelectedSpellName()}"]`).get(0), 'click');
-				}
-				refreshDetailsModal();
-			}, 750);
-	}
-}
-
-function selectCompareModalClass() {
-	return new Promise(function(resolve, reject) {
-		let className = getSelectedClassName();
-		let classElem = document.getElementById(`${className}1`);
-		eventFire(classElem, 'click');
-	});
-}
-
-function loadDetailsModalContent(){
-	let className = getSelectedClassName();
-	let spellName = getSelectedSpellName();
-	if(className && spellName){
-		loadSpellData(className, spellName, buildSpellDetailsContent, getHealingPower());
-	}
-}
-
-function buildSpellDetailsContent(spellData, healingPower){
-	$('#details-modal').find('.content').hide();
-	$('#details-modal').find('.background').find('.loader').removeClass('hidden');
-	setTimeout(function() {
-		$(`#details-modal`).find('.content-title').find('.name').html(toTitleCase(spellData.name));
-		$(`#details-modal`).find('.content-title').find('.text').html(` details at level ${expansion == 'tbc' ? '70' : '60'}`);
-		$(`#details-modal`).find('.experts-notes h3').html(spellData.notes[0].note ? "Veteran's notes" : '');
-		$(`#details-modal`).find('.experts-notes .note').html(spellData.notes[0].note);
-		if(!spellData.notes[0].author.name) {
-			$(`#details-modal`).find('.experts-notes .author').hide();
-		} else {
-			$(`#details-modal`).find('.experts-notes .author').show();
-		}
-		$(`#details-modal`).find('.experts-notes .author .name').html(spellData.notes[0].author.name);
-		$(`#details-modal`).find('.experts-notes .author .desc').html(spellData.notes[0].author.description);
-		buildSpellTable(spellData, healingPower);
-		buildBreakpointsTable(spellData);
-		buildSpellCharts(spellData);
-		$('#details-modal').find('.background').find('.loader').addClass('hidden');
-		$('#details-modal').find('.content').show();
-	}, 10);
+function renderSpellDetails(spell){
+ const details = $('#details-panel');
+ const note = spell.notes?.[0];
+ details.find('#details-spell').text(toTitleCase(spell.name));
+ details.find('.experts-notes h3').text(note?.note ? "Veteran's notes" : '');
+ details.find('.experts-notes .note').html(note?.note || '');
+ details.find('.experts-notes .author').toggle(!!note?.author?.name);
+ details.find('.experts-notes .author .name').text(note?.author?.name || '');
+ details.find('.experts-notes .author .desc').text(note?.author?.description || '');
+ buildSpellTable(spell, getHealingPower());
+ buildBreakpointsTable(spell);
+ buildSpellCharts(spell);
 }
 
 function getSliderValues(){
-	let slider = $('input[type="range"]');
-	let maxValue = (slider.attr('max')/2)|0;
-	let slidervalue = slider.val();
-	let HpMEpower = slidervalue < maxValue ? (maxValue + 1) - slidervalue : 1;
-	let HpSpower = slidervalue > maxValue ? (parseInt(slidervalue) + 1) - maxValue : 1;
-	if(HpMEpower === maxValue + 1){
-		HpSpower = 0;
-	}
-	if(HpSpower === maxValue + 1){
-		HpMEpower = 0;
-	}
-	return [HpMEpower, HpSpower];
+ const value = document.getElementById('healing-priority').valueAsNumber;
+ return [value === 10 ? 0 : 1 + Math.max(0, 5 - value), value === 0 ? 0 : 1 + Math.max(0, value - 5)];
 }
 
 function getHealingPower(){
@@ -352,27 +308,8 @@ function toTitleCase(str) {
 	return split.join(' ').replace("-", "'");
 }
 
-function refreshDetailsModal(){
-	$('#details-modal').find('.content').hide();
-	$('#details-modal').find('.background').find('.loader').removeClass('hidden');
-	setTimeout(function() {
-		let className = getSelectedClassName();
-		let spellName = getSelectedSpellName();
-		if(className && spellName) {
-			loadSpellData(className, spellName, buildBreakpointsTable);
-			loadSpellData(className, spellName, buildHESChart);
-		}
-		$('#details-modal').find('.background').find('.loader').addClass('hidden');
-		$('#details-modal').find('.content').show();
-	}, 10);
-}
-
 function addSpellDataToDOM(spellData, id) {
 	$(`#${id}`).data("spell-data", spellData);
-}
-
-function getCachedSpellData(className, spellName) {
-	return cache[`/spelldata/${expansion}/${className}/${spellName}.json`];
 }
 
 async function loadSpellData(className, spellName, callback, param){
@@ -434,16 +371,6 @@ async function loadJSON(path, callback, param) {
             }
         });
     });
-}
-
-function eventFire(el, etype){
-	if (el.fireEvent) {
-		el.fireEvent('on' + etype);
-	} else {
-		var evObj = document.createEvent('Events');
-		evObj.initEvent(etype, true, false);
-		el.dispatchEvent(evObj);
-	}
 }
 
 function range(min, max , step = 1) {

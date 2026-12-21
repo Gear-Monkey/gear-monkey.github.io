@@ -13,12 +13,10 @@
 		<link rel="stylesheet" type="text/css" href='assets/stylesheets/talent.css'>
 		<link rel="stylesheet" type="text/css" href='assets/stylesheets/buff.css'>
 		<link rel="stylesheet" type="text/css" href='assets/stylesheets/modal.css'>
-		<link rel="stylesheet" type="text/css" href='assets/stylesheets/rangeslider.css'>
 		<link rel="stylesheet" type="text/css" href='assets/stylesheets/chart.css'>
 		<link rel="stylesheet" type="text/css" href="assets/stylesheets/jquery.modal.min.css" />
 		<meta name="apple-mobile-web-app-title" content="WoW DR" />
 		<script src="assets/javascripts/jquery-3.4.1.min.js"></script>
-		<script src="assets/javascripts/rangeslider.min.js"></script>
 		<script src="assets/javascripts/chart.js"></script>
 		<script src="assets/javascripts/htmlBuilder.js"></script>
 		<script src="assets/javascripts/utils.js"></script>
@@ -73,6 +71,13 @@
 		</div>	
 		<div id="spell-specification-loader" class="loader loader-small hidden"></div>
 		<div id="spell-specification-content">
+			<div class="healing-priority">
+				<label for="healing-priority">Adjust the slider to favor HpM or HpS as you see fit.</label>
+				<input id="healing-priority" type="range" min="0" max="10" step="1" value="5" aria-describedby="healing-priority-labels">
+				<div id="healing-priority-labels" class="priority-labels">
+					<span>HpM · Healing per mana</span><output id="healing-priority-value" for="healing-priority">Balanced</output><span>HpS · Healing per second</span>
+				</div>
+			</div>
 			<div id="talent-selection" class="hidden">
 				<h4 class="header">Fill out your talents</h4>
 				<p class="talent-help">Select a talent to change its rank.</p>
@@ -88,31 +93,18 @@
 				</div>
 			</div>
 			<div id="result" class="hidden">
-				<h4 class="header">Recommended rank with the highest <a href="#" onClick="openModal('info-modal')" title="Click to show how HES is calculated">Healing Efficiency Score</a></h4>
+				<h4 class="header">Recommended rank with the highest <a href="#" onClick="$('#info-modal').modal({showClose:false}); return false;" title="Click to show how HES is calculated">Healing Efficiency Score</a></h4>
 				<div id="tooltip"></div>
-			</div>
-		</div>
-		
- </main>
- <footer class="calculator-credits">
-  <a href="https://wowdownrank.forever.ozgar.se/" target="_blank" rel="noopener noreferrer">Ozgar’s Forever Downranking Calculator</a>
-  <span aria-hidden="true"> · </span><a href="NOTICE.txt" target="_blank" rel="noopener">Source and license</a>
- </footer>
- <div id="info-modal" class="modal">
-  <div class="background"></div>
-  <div class="content">
-   <h2 class="title">Healing Efficiency Score</h2>
-   <p>The calculator recommends the spell rank with the highest combined mana efficiency and healing throughput. Open Detailed Overview to see each rank and adjust how much each factor counts.</p>
-   <span class="btn"><a href="#" rel="modal:close">Close</a></span>
-  </div>
- </div>
- <div id="details-modal" class="modal">
-		<div class="background">
-			<div class="loader"></div>
-		</div>
+				<div class="analysis-actions">
+					<button type="button" aria-controls="details-panel" aria-expanded="false">Details</button>
+					<button type="button" aria-controls="compare-panel" aria-expanded="false">Compare</button>
+				</div>
+ <section id="details-panel" class="analysis-panel" aria-labelledby="details-heading" hidden>
 		<div class="content">
-			<h1 class="title">Detailed Overview</h1>
-			<h2 class="content-title"><span class="name blue">Spell</span><span class="text">details</span></h2>
+			<header class="analysis-heading">
+				<h5 id="details-heading"><span id="details-spell">Spell</span> details</h5>
+				<button type="button" data-minimize aria-label="Minimize details">Minimize</button>
+			</header>
 			<div class="experts-notes">
 				<h3>Veterans's notes</h3>
 				<p class="note"></p>
@@ -122,13 +114,6 @@
 			</div>
 			<div class="table-container" id="spell-table"></div>
 			<div class="table-container" id="breakpoints"></div>
-			<div class="tune-selection">
-				<h4 class="header">Slide to change importance of HpME vs HpS</h4>
-				<div class="rangeslider-container">
-					<input title="Slide to change importance of HpME versus HpS" type="range" min="0" max="10" step="1" value="5" data-orientation="horizontal">
-					<span class="hpme-label">HpME</span><span class="hps-label">HpS</span>
-				</div>
-			</div>
 			<div class="chart-container">
 				<canvas id="hpme-rank-chart" class="chart" width="400" height="400"></canvas>
 			</div>
@@ -141,21 +126,15 @@
 			<div class="chart-container">
 				<canvas id="hps-chart" class="chart" width="400" height="400"></canvas>
 			</div>
-			<span class="btn pull-right">
-				<a href="#" rel="modal:close">Close</a>
-			</span>
 		</div>
-	</div>
-	<div id="compare-modal" class="modal">
-		<div class="background">
-			<div class="loader hidden"></div>
-		</div>
+	</section>
+	<section id="compare-panel" class="analysis-panel" aria-labelledby="compare-heading" hidden>
 		<div class="content">
-			<h1 class="title">Compare spells</h1>
-			<p>
-				Here you can compare the power of two spells. Start by selecting which spells you want to compare, and input the rank you want to use for that spell. You will be presented with a graph of how they perform against eachother in respect to <i class="yellow">Healing</i>, <i class="yellow">Mana cost</i>, <i class="yellow">HpME</i>, <i class="yellow">HpS</i> and <i class="yellow">HES</i>.</br></br>
-				NOTE: The values you have selected earlier such as <i class="yellow">Healing Power</i>, <i class="yellow">Talents</i> and tuning of the <i class="yellow">HES Slider</i> within the spell details window, will all be applied.
-			</p>
+			<header class="analysis-heading">
+				<h5 id="compare-heading">Compare spells</h5>
+				<button type="button" data-minimize aria-label="Minimize comparison">Minimize</button>
+			</header>
+			<p>Choose two spells and their ranks to compare healing, mana cost, HpM, HpS, and Healing Efficiency Score using your current settings.</p>
 			<div id="compare-container">
 				 <div id="col1" class="column">
 				 	<div id="first-class" class="compare-class-select">
@@ -171,7 +150,7 @@
 					</div>
 					<div class="compare-rank-select hidden">
 						<label class="yellow" for="first-spell-rank">Rank</label>
-						<input id="first-spell-rank" title="Input your desired rank" type="number" min="1" max="11" value="1" onChange="onSpellRankChanged(this)">
+						<input id="first-spell-rank" title="Input your desired rank" type="number" min="1" max="11" value="1" onChange="refreshComparison()">
 					</div>
 					<div id="compare-left-result" class="compare-result hidden"></div>
 				 </div>
@@ -193,20 +172,34 @@
 						</div>
 						<div class="compare-rank-select hidden">
 							<label class="yellow" for="second-spell-rank">Rank</label>
-							<input id="second-spell-rank" title="Input your desired rank" type="number" min="1" max="11" value="1" onChange="onSpellRankChanged(this)">
+							<input id="second-spell-rank" title="Input your desired rank" type="number" min="1" max="11" value="1" onChange="refreshComparison()">
 						</div>
 						<div id="compare-right-result" class="compare-result hidden"></div>
 					 </div>
 				 </div>
 				<div class="footer">
-					<div class="chart-container" style="display: none;">
+					<div class="chart-container" hidden>
 						<canvas id="radar-chart" class="chart" width="400" height="400"></canvas>
 					</div>
-					<span class="btn"><a href="#" rel="modal:close">Close</a></span>
 				</div>
 			</div>
 		</div>
-	</div>
+	</section>
+			</div>
+		</div>
+ </main>
+ <footer class="calculator-credits">
+  <a href="https://wowdownrank.forever.ozgar.se/" target="_blank" rel="noopener noreferrer">Ozgar’s Forever Downranking Calculator</a>
+  <span aria-hidden="true"> · </span><a href="NOTICE.txt" target="_blank" rel="noopener">Source and license</a>
+ </footer>
+ <div id="info-modal" class="modal">
+  <div class="background"></div>
+  <div class="content">
+   <h2 class="title">Healing Efficiency Score</h2>
+   <p>The calculator recommends the spell rank with the highest combined mana efficiency and healing throughput. Use the slider above the talent section to change how much each factor counts.</p>
+   <span class="btn"><a href="#" rel="modal:close">Close</a></span>
+  </div>
+ </div>
 	
 </body>
 </html>

@@ -29,6 +29,7 @@ function buildRadarChart(chart, target, datasets) {
         type: 'radar',
         data: datasets,
         options: {
+            maintainAspectRatio: false,
             scale: {
                 ticks: {
                     display: false,
@@ -122,8 +123,7 @@ function buildSpellCharts(spellData){
     buildHpMERankChart(spellData);
 }
 
-function buildCompareRadarChart(spellNames, classNames, ranks) {
-    let spellData;
+function buildCompareRadarChart(entries) {
     let datasets = [];
     let healingPower = getHealingPower();
 
@@ -132,15 +132,11 @@ function buildCompareRadarChart(spellNames, classNames, ranks) {
     let hpme = [];
     let hps = [];
     let hes = [];
-    let name = [];
-    for(let i = 0; i < spellNames.length; i++){
-        spellData = getCachedSpellData(classNames[i], spellNames[i]);
-        name[i] = spellData.name;
-        ranks[i] = Math.min(Math.max(ranks[i], 0), spellData.ranks.length);
-        healing[i] = calculatePower(healingPower, spellData, ranks[i]);
-        mana[i] = calculateCost(spellData, ranks[i]);
+    for(const [i,{spell,rank}] of entries.entries()){
+        healing[i] = calculatePower(healingPower, spell, rank);
+        mana[i] = calculateCost(spell, rank);
         hpme[i] = healing[i]/mana[i];
-        hps[i] = healing[i]/calculateCastTime(spellData, ranks[i]);
+        hps[i] = healing[i]/calculateCastTime(spell, rank);
         hes[i] = calculateHES(hpme[i], hps[i]);
     }
 
@@ -151,9 +147,9 @@ function buildCompareRadarChart(spellNames, classNames, ranks) {
     hps = hps.map(x => roundNumber(x/Math.max(...hps), 3) * 10);
     hes = hes.map(x => roundNumber(x/Math.max(...hes), 3) * 10);
 
-    for(let i = 0; i < spellNames.length; i++){    
+    for(const [i,{spell,rank}] of entries.entries()){
         datasets.push({   
-            label: `${name[i]} (Rank ${ranks[i]})`,
+            label: `${spell.name} (Rank ${rank})`,
             backgroundColor: colors[i].replace('0.8', '0.2'),
             borderColor: colors[i],
             data: [
@@ -166,7 +162,7 @@ function buildCompareRadarChart(spellNames, classNames, ranks) {
         })
     }
     let compareData = {
-            labels: ["Healing", "Mana cost", "HpME", "HpS", "HES"],  
+            labels: ["Healing", "Mana cost", "HpM", "HpS", "HES"],
             datasets: datasets
         }; 
     radarChart = buildRadarChart(radarChart, 'radar-chart', compareData);
@@ -241,7 +237,7 @@ function buildHpMEChart(spellData){
             }
         );
     }
-    hpmeChart = buildLineChart(hpmeChart, 'hpme-chart', 'HpME over Healing Power', datasets, healingPowerRange, 'Healing Power', 'Healing per Mana Efficiency');
+    hpmeChart = buildLineChart(hpmeChart, 'hpme-chart', 'HpM over Healing Power', datasets, healingPowerRange, 'Healing Power', 'Healing per Mana');
 }
 
 function buildHpMERankChart(spellData) {
@@ -256,14 +252,14 @@ function buildHpMERankChart(spellData) {
     }
     datasets.push(
         {
-            label: `HpME at ${healingPower} Healing Power`,
+            label: `HpM at ${healingPower} Healing Power`,
             fill: false,
             backgroundColor: colors[0],
             borderColor: colors[0],
             data: data
         }
     );
-    hpmeRankChart = buildLineChart(hpmeRankChart, 'hpme-rank-chart', 'HpME over Rank', datasets, rankRange, 'Rank', 'Healing per Mana Efficiency');
+    hpmeRankChart = buildLineChart(hpmeRankChart, 'hpme-rank-chart', 'HpM over Rank', datasets, rankRange, 'Rank', 'Healing per Mana');
 }
 
 

@@ -89,7 +89,7 @@ function buildSpellTable(spellData, healingPower) {
 							<th>Healing</th>
 							<th data-sort-mode="asc">Mana cost</th>
 							<th data-sort-mode="no">${getSpellType(spellData.ranks[0]) === 'overTime' ? 'Duration' : 'Cast time'}</th>
-							<th>HpME</th>
+							<th>HpM</th>
 							<th>HpS</th>
 							<th>HES</th>`;
 	if (getSpellType(spellData.ranks[0]) === 'hybrid') {
