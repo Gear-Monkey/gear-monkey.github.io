@@ -84,36 +84,17 @@ async function refreshComparison(){
  if(entries.length)buildCompareRadarChart(entries);
 }
 
-function updateTalent(elem){
-	let talent = $(elem).closest(".talent-icon");
-	let bubble = talent.find(".icon-bubble");
-	let border = talent.find(".icon-border");
-	let talentTooltip = talent.find(".talent-tooltip");
-	let talentData = talent.data("talent");
-	let maxRank = talentData.maxRank;
-	let currentRank = talent.data("current-rank");
-	let direction = talent.data("direction");
-	if(direction === "up" && currentRank < maxRank){
-		currentRank ++;
-		talent.data("current-rank", currentRank);
-	}
-	if(direction === "down" && currentRank > 0){
-		currentRank --;
-		talent.data("current-rank", currentRank);
-	}
-	if(currentRank === 0){
-		talent.data("direction", "up");
-	}
-	if(currentRank === maxRank){
-		border.addClass("maxed");
-		bubble.addClass("maxed");
-		talent.data("direction", "down");
-	} else {
-		border.removeClass("maxed");
-		bubble.removeClass("maxed");
-	}
-	talentTooltip.html(buildTalentTooltip(talentData, currentRank));
-	bubble.html(currentRank);
+function updateTalent(icon, direction, allRanks){
+	const talent = $(icon);
+	const talentData = talent.data("talent");
+	const maxRank = talentData.maxRank;
+	const currentRank = talent.data("current-rank");
+	const rank = allRanks ? (direction > 0 ? maxRank : 0) : Math.max(0, Math.min(maxRank, currentRank + direction));
+	if(rank === currentRank)return;
+	talent.data("current-rank", rank);
+	talent.find(".icon-border, .icon-bubble").toggleClass("maxed", rank === maxRank);
+	talent.find(".talent-tooltip").html(buildTalentTooltip(talentData, rank));
+	talent.find(".icon-bubble").text(rank);
 	refreshTooltip();
 }
 

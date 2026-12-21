@@ -13,6 +13,16 @@ $(document).ready(function(){
 	});
 	slider.addEventListener("change", () => refreshTooltip());
 	updateHealingPriority(slider);
+	$('#talent-selection')
+		.on('click', '.talent-icon', function(event) {
+			if(event.button === 0)updateTalent(this, 1, event.shiftKey);
+		})
+		.on('pointerdown', '.talent-icon', function(event) {
+			if(event.button !== 2)return;
+			event.preventDefault();
+			updateTalent(this, -1, event.shiftKey);
+		})
+		.on('contextmenu', '.talent-icon', event => event.preventDefault());
 	$('.analysis-actions button').on('click', function() {
 		setAnalysisPanel(this.getAttribute('aria-expanded') === 'true' ? null : this.getAttribute('aria-controls'));
 	});

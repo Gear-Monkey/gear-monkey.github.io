@@ -244,11 +244,11 @@ function buildTalentTooltip(talent, rank) {
             let attribute = match.substring(2, match.length -1);
             if(rank === 0){
                 description = description.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * (rank + 1), decimalPlaces));
-                footer = "Click to learn";
+                footer = "Left-click to add a rank";
                 state = "first";
             } else if (rank === talent.maxRank){
                 description = description.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * rank, decimalPlaces));
-                footer = "Click to unlearn"
+                footer = "Right-click to remove a rank";
                 state = "last";
             } else {
                 description = description.replace(new RegExp('\\$\\{' + attribute + '\\}', 'g'), roundNumber(talent[attribute] * rank, decimalPlaces));
@@ -324,13 +324,13 @@ function buildTalentHtmlForClass(talentData){
 }
 
 function buildTalentIcon(className, talentData, rank){
-	return `<div id="talent-${talentData.name}" class="talent-icon" data-class-name="${className}" data-talent='${JSON.stringify(talentData)}' data-current-rank="${rank}" data-direction="up">
+	return `<div id="talent-${talentData.name}" class="talent-icon" data-class-name="${className}" data-talent='${JSON.stringify(talentData)}' data-current-rank="${rank}">
 				<span class="talent-tooltip">${buildTalentTooltip(talentData, rank)}</span>
 				<img style="background-image: url(https://raw.githubusercontent.com/WoW-Downrank-Forever/wow-downranking-forever/04b4b335cfa1ce4ae3765403d562e9a5f48b4b23/assets/images/${talentData.image})"></img>
 				<del></del>
-				<a role="button" tabindex="0" title="${toTitleCase(talentData.name)}" aria-label="${toTitleCase(talentData.name)}" onClick="updateTalent(this)"></a>
-				<div class="icon-border ${rank === talentData.maxPoints ? "maxed" : ""}"></div>
-				<div class="icon-bubble ${rank === talentData.maxPoints ? "maxed" : ""}">${rank}</div>
+				<a role="button" tabindex="0" title="${toTitleCase(talentData.name)}" aria-label="${toTitleCase(talentData.name)}"></a>
+				<div class="icon-border ${rank === talentData.maxRank ? "maxed" : ""}"></div>
+				<div class="icon-bubble ${rank === talentData.maxRank ? "maxed" : ""}">${rank}</div>
 			</div>`
 }
 
