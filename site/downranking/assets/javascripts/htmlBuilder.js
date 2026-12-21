@@ -79,7 +79,7 @@ function buildSpellTable(spellData, healingPower) {
 				</tr>`
 	}
 
-	let table = `<table class="sortable">
+	let table = `<table class="sortable" role="table">
 					<caption>Stats at <b class="blue">${healingPower}</b> Healing Power</caption>
 					<thead>
 						<tr>
@@ -114,8 +114,25 @@ function buildSpellTable(spellData, healingPower) {
 					</tbody>
 				</table>`;
 
-	$('#spell-table').html(table);
-    $('#spell-table table.sortable').tablesort();
+	const spellTable = $('#spell-table').html(table).find('table');
+	const headings = [...spellTable[0].tHead.rows[0].cells];
+	const labels = headings.map(heading => heading.textContent);
+	for(const [column, heading] of headings.entries()){
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.textContent = labels[column];
+		button.setAttribute('aria-label', labels[column]);
+		heading.scope = 'col';
+		heading.replaceChildren(button);
+	}
+	for(const row of spellTable[0].tBodies[0].rows){
+		if(row.cells.length !== labels.length)continue;
+		for(const [column, cell] of [...row.cells].entries())cell.dataset.label = labels[column];
+	}
+	spellTable.tablesort().on('tablesort:complete', (_, sort) => {
+		for(const heading of headings)heading.removeAttribute('aria-sort');
+		headings[sort.index].setAttribute('aria-sort', sort.direction === 'asc' ? 'ascending' : 'descending');
+	});
 	highlightMaxValue('spell-table');
 }
 
@@ -153,7 +170,7 @@ function buildSpellTableRow(healingPower, spellData, rank) {
 				<td data-sort-value="${roundNumber(HpME, 1)}">${roundNumber(HpME, 1)}</td>
 				<td data-sort-value="${roundNumber(HpS, 1)}">${roundNumber(HpS, 1)}</td>
 				<td data-sort-value="${roundNumber(HES, 1)}">${roundNumber(HES, 1)}</td>`;
-	if (directCoefficient > 0 && overTimeCoefficient > 0) {
+	if (getSpellType(spellData.ranks[0]) === 'hybrid') {
 		const multiplierLabel = directMultiplier === periodicMultiplier ? `${roundNumber(directMultiplier * 100, 1)}%` :
 			`${roundNumber(directMultiplier * 100, 1)}% direct / ${roundNumber(periodicMultiplier * 100, 1)}% periodic`;
 		row +=	`<td data-sort-value="${roundNumber(directCoefficient * 100, 1)}">${roundNumber(directCoefficient * 100, 1)}%</td>
