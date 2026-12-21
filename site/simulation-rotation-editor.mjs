@@ -1,6 +1,6 @@
-import {createNode as node} from "./ui.38802b3a201c.mjs";
-import {editorButton as button,editorField as field,editorSelect as select,simIcon} from "./simulation-editor-controls.38802b3a201c.mjs";
-import {checkSimRotation} from "./simulation-config.38802b3a201c.mjs";
+import {createNode as node} from "./ui.012736db456f.mjs";
+import {editorButton as button,editorField as field,editorSelect as select,simIcon} from "./simulation-editor-controls.012736db456f.mjs";
+import {checkSimRotation} from "./simulation-config.012736db456f.mjs";
 
 const pretty=value=>String(value??"").replace(/([a-z\d])([A-Z])/g,"$1 $2").replace(/^./,char=>char.toUpperCase());
 const sections=[
