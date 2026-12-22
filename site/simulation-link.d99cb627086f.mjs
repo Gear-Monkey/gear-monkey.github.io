@@ -1,5 +1,5 @@
-import {simulationSetup} from "./simulation.672500cf16b7.mjs";
-import {wowSimsSettingsLink} from "./sets.672500cf16b7.mjs";
+import {simulationSetup} from "./simulation.d99cb627086f.mjs";
+import {wowSimsSettingsLink} from "./sets.d99cb627086f.mjs";
 
 const apiVersion=4;
 const textEncoder=new TextEncoder();
