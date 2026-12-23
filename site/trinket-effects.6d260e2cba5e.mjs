@@ -1,4 +1,4 @@
-import {trinketReference} from "./trinket-reference.67318c4bbb58.mjs";
+import {trinketReference} from "./trinket-reference.6d260e2cba5e.mjs";
 
 function referenceId(settings){
  if(settings.profile==="warrior-fury"&&settings.twoHandMode)return "warrior-fury-2h";
