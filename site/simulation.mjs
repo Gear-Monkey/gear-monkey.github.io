@@ -1,12 +1,12 @@
-import {wowSimsItems} from "./sets.bab9c44c226c.mjs";
-import {wowSimsRelease} from "./simulation-release.bab9c44c226c.mjs";
-import {simulationResultCache} from "./simulation-cache.bab9c44c226c.mjs";
-import {applySimConfig,simItemAvailable} from "./simulation-config.bab9c44c226c.mjs";
-import {collectSimDetails} from "./simulation-details.bab9c44c226c.mjs";
+import {wowSimsItems} from "./sets.47ff2b4aaf99.mjs";
+import {wowSimsRelease} from "./simulation-release.47ff2b4aaf99.mjs";
+import {simulationResultCache} from "./simulation-cache.47ff2b4aaf99.mjs";
+import {applySimConfig,simItemAvailable} from "./simulation-config.47ff2b4aaf99.mjs";
+import {collectSimDetails} from "./simulation-details.47ff2b4aaf99.mjs";
 
 export const simulationVersion=wowSimsRelease.version;
 export const simulationTargetErrorPct=0.1;
-export const simulationCacheBuild="56a9778d7c726d9349891218bb6521080c9576e86f58f5d99dfe23a68e03d8e8";
+export const simulationCacheBuild="690e4fb8aefe78d17f417396b95494e7853220a6bec3730ca5768211a08bb4c8";
 const simulationMaxIterations=100_000;
 const precisionMetrics={tank:"PrecisionMetricTps",healer:"PrecisionMetricHps"};
 const partyBuffItems={darkspear:[12802]};
@@ -157,7 +157,7 @@ export function simulationSummary(result,request,role){
 }
 
 class SimulationStartupError extends Error {}
-let workerUrl=new URL("./simulation-worker.bab9c44c226c.mjs",import.meta.url);
+let workerUrl=new URL("./simulation-worker.47ff2b4aaf99.mjs",import.meta.url);
 let activeCacheBuild=simulationCacheBuild;
 const resultCache=new Map();
 const diskResults=simulationResultCache();
