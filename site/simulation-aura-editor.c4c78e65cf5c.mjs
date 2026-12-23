@@ -1,5 +1,5 @@
-import {createNode as node} from "./ui.6d260e2cba5e.mjs";
-import {editorButton as button,editorField,simHoverTooltip,simIcon} from "./simulation-editor-controls.6d260e2cba5e.mjs";
+import {createNode as node} from "./ui.c4c78e65cf5c.mjs";
+import {editorButton as button,editorField,simHoverTooltip,simIcon} from "./simulation-editor-controls.c4c78e65cf5c.mjs";
 
 const buffGroups=[
  ["Raid buffs","Attributes & health",["greaterBlessingOfKings","campFishBowl","markOfTheWild","campEnchantedLute","powerWordFortitude",
