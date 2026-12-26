@@ -1,4 +1,4 @@
-import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.9dc7382eca27.mjs";
+import {guideItems, guideAcquisition, craftRestrictions, supplementalItems, reviewedDiscoveries, pixXizzixRoutes} from "./guide-data.c8fae21dd9f2.mjs";
 const guidesById=new Map();
 for(const [guide,ids] of Object.entries(guideItems)){
  for(const id of ids){

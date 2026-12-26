@@ -1,4 +1,4 @@
-import {creatureBonus,parseStats,realItemIcon} from "./catalog.9dc7382eca27.mjs";
+import {creatureBonus,parseStats,realItemIcon} from "./catalog.c8fae21dd9f2.mjs";
 // Prefer saved original game artwork; external access is only a fallback.
 export function itemIconCandidates(item,cached=new Set(),reviewedIcons={}){
  const base="./assets/item-icons/",urls=[],id=Number(item.baseItemId||item.id);

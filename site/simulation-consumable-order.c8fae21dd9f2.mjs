@@ -1,4 +1,4 @@
-import {simEnemyTypes} from "./simulation-config.9dc7382eca27.mjs";
+import {simEnemyTypes} from "./simulation-config.c8fae21dd9f2.mjs";
 
 // Indexed by the WoWSims Stat enum. Gear Monkey weights hit, crit, haste, and expertise per percent.
 const stats=["str","agi","sta","int","healing","sp","arcanePower","firePower","frostPower","holyPower","naturePower",
