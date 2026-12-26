@@ -1,4 +1,4 @@
-// Generated from WoWSims Forever v1.0.146.
+// Generated from WoWSims Forever v1.0.147.
 export const enchantData=[
  {"effectId":15,"name":"Light Armor Kit","icon":"inv_misc_armorkit_17","quality":1,"type":5,"extraTypes":[7,9,10],"available":true,"stats":{"2":1,"28":8},"description":"Stamina +1 and Armor +8","detail":"Permanently increase the Stamina value by 1 and the Armor value by 8 of an item worn on the chest, legs, hands or feet.","sources":["Uldaman"]},
  {"effectId":24,"name":"Enchant Chest - Minor Intellect","icon":"spell_holy_greaterheal","quality":2,"type":5,"available":true,"stats":{"3":2},"description":"Intellect +2","detail":"Permanently enchant a piece of chest armor so that it increases the Intellect of the wearer by 2.","sources":["Jessara Cordell","Nata Dawnstrider","Kithas","Vaean","Thaddeus Webb","Tilli Thistlefuzz","Lilly","Leo Sarn","Kania","Eaysaa Brightgust","Nasalanna Windsinger"]},
