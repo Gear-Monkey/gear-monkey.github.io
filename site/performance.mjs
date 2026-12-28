@@ -16,7 +16,7 @@ export function runAutofill(payload,fallback,WorkerClass=globalThis.Worker){
  if(!WorkerClass)return Promise.resolve().then(fallback);
  return new Promise((resolve,reject)=>{
   let worker;
-  try{worker=new WorkerClass(new URL("./optimizer-worker.9f52aad44a2f.mjs",import.meta.url),{type:"module"});}
+  try{worker=new WorkerClass(new URL("./optimizer-worker.9d449725e23f.mjs",import.meta.url),{type:"module"});}
   catch{Promise.resolve().then(fallback).then(resolve,reject);return;}
   let finished=false;
   const finish=(fn,value)=>{

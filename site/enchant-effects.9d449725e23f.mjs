@@ -1,4 +1,4 @@
-import {enchantReference} from "./enchant-reference.9f52aad44a2f.mjs";
+import {enchantReference} from "./enchant-reference.9d449725e23f.mjs";
 
 const guidePage=(className,spec,role)=>"https://www.wowhead.com/forever/guide/classes/"+className+"/"+spec+"/enchants-consumables-pve-"+role;
 const furyGuide=guidePage("warrior","fury","dps"),protGuide=guidePage("warrior","protection","tank");
